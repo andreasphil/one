@@ -370,3 +370,15 @@ func TestGetNoteRendersConnections(t *testing.T) {
 		t.Errorf("connections are shown without connections, got:\n%s", body)
 	}
 }
+
+func TestGetNoteWithHTML(t *testing.T) {
+	router, _ := newTestRouter(t, "# Jokes\n\n<details>\n<summary>Knock knock</summary>\n\nWho's **there**?\n\n</details>\n\nPress <kbd>Space</kbd>\n")
+
+	rec := get(t, router, "/notes/jokes/")
+
+	assertContainsAll(t, rec.Body.String(),
+		"<details>\n<summary>Knock knock</summary>",
+		"<p>Who’s <strong>there</strong>?</p>",
+		"<kbd>Space</kbd>",
+	)
+}

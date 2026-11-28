@@ -32,15 +32,17 @@ func newMarkdownRenderer(resolveNote func(target string) (string, bool)) markdow
 			markdown.NewAttachmentParser("/attachments/"),
 		))
 
-	r := html.New(html.WithExtensions(
-		extension.GFMHTMLRenderer,
-		extension.DefinitionListHTMLRenderer,
+	r := html.New(
+		html.WithUnsafe(),
+		html.WithExtensions(
+			extension.GFMHTMLRenderer,
+			extension.DefinitionListHTMLRenderer,
 
-		markdown.CalloutHTMLRenderer,
-		markdown.NewTagHTMLRenderer("/tags/"),
-		markdown.NewWikiLinkHTMLRenderer("/notes/", resolveNote),
-		markdown.MediaHTMLRenderer,
-	))
+			markdown.CalloutHTMLRenderer,
+			markdown.NewTagHTMLRenderer("/tags/"),
+			markdown.NewWikiLinkHTMLRenderer("/notes/", resolveNote),
+			markdown.MediaHTMLRenderer,
+		))
 
 	return markdownRenderer{parser: p, renderer: r}
 }

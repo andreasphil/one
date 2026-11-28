@@ -227,6 +227,24 @@ These have been officially retired after multiple tomato-related incidents:
 - Anything involving a rubber chicken *and* a real chicken in the same room
 - The one about the moth in the theater (too real, hit too close to home)
 
+## Punchline Vault
+
+New material, kept behind a curtain so nobody reads ahead. Press <kbd>Space</kbd> for a drumroll.
+
+<details>
+<summary>Why did the bear bring a ladder to the show?</summary>
+
+Because he heard the jokes were going **over everyone's heads**. Wocka wocka! 🪜
+
+</details>
+
+<details>
+<summary>What's Gonzo's favorite kind of music?</summary>
+
+*Heavy* metal, preferably fired from a cannon.
+
+</details>
+
 #fozzie 🐻
 
 # Uncle Deadly's Villain Pitch
