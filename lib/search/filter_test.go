@@ -1,4 +1,4 @@
-package note_test
+package search_test
 
 import (
 	"slices"
@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
@@ -47,41 +48,85 @@ Standup at 9.
 Went to the store for milk.
 `
 
-func resultTitles(results []note.Result) []string {
+func resultTitles(results []search.Result[note.Note]) []string {
 	titles := make([]string, len(results))
 	for i, r := range results {
-		titles[i] = r.Note.Title
+		titles[i] = r.Item.Title
 	}
 
 	return titles
 }
 
-func matching(matches int) note.Filter {
-	return func(note.Note) (bool, []note.Match) {
+func matching(matches int) search.Filter[note.Note] {
+	return func(note.Note) (bool, []search.Match) {
 		if matches == 0 {
 			return true, nil
 		}
 
-		return true, make([]note.Match, matches)
+		return true, make([]search.Match, matches)
 	}
 }
 
-func rejecting() note.Filter {
-	return func(note.Note) (bool, []note.Match) {
+func rejecting() search.Filter[note.Note] {
+	return func(note.Note) (bool, []search.Match) {
 		return false, nil
 	}
 }
 
-func withTitle(titles ...string) note.Filter {
-	return func(n note.Note) (bool, []note.Match) {
+func withTitle(titles ...string) search.Filter[note.Note] {
+	return func(n note.Note) (bool, []search.Match) {
 		return slices.Contains(titles, n.Title), nil
+	}
+}
+
+func TestNot(t *testing.T) {
+	type testcase struct {
+		name     string
+		filter   search.Filter[note.Note]
+		expected bool
+	}
+
+	testcases := []testcase{
+		{
+			name:     "rejects what the filter matches",
+			filter:   matching(0),
+			expected: false,
+		},
+		{
+			name:     "matches what the filter rejects",
+			filter:   rejecting(),
+			expected: true,
+		},
+		{
+			name:     "cancels out when applied twice",
+			filter:   search.Not(rejecting()),
+			expected: false,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _ := search.Not(tc.filter)(note.New("Any"))
+
+			if got != tc.expected {
+				t.Errorf("Not(filter)(note) = %v, want %v", got, tc.expected)
+			}
+		})
+	}
+}
+
+func TestNotDiscardsMatches(t *testing.T) {
+	_, got := search.Not(rejecting())(note.New("Any"))
+
+	if len(got) != 0 {
+		t.Errorf("Not(filter)(note) matches = %d, want 0", len(got))
 	}
 }
 
 func TestFilterChainApply(t *testing.T) {
 	type testcase struct {
 		name        string
-		chain       note.FilterChain
+		chain       search.FilterChain[note.Note]
 		expected    bool
 		expectedLen int
 	}
@@ -89,7 +134,7 @@ func TestFilterChainApply(t *testing.T) {
 	testcases := []testcase{
 		{
 			name:     "does not match for an empty chain",
-			chain:    note.FilterChain{},
+			chain:    search.FilterChain[note.Note]{},
 			expected: false,
 		},
 		{
@@ -99,55 +144,55 @@ func TestFilterChainApply(t *testing.T) {
 		},
 		{
 			name:     "matches if the only filter matches",
-			chain:    note.FilterChain{matching(0)},
+			chain:    search.FilterChain[note.Note]{matching(0)},
 			expected: true,
 		},
 		{
 			name:     "does not match if the only filter rejects",
-			chain:    note.FilterChain{rejecting()},
+			chain:    search.FilterChain[note.Note]{rejecting()},
 			expected: false,
 		},
 		{
 			name:     "matches if every filter matches",
-			chain:    note.FilterChain{matching(0), matching(0)},
+			chain:    search.FilterChain[note.Note]{matching(0), matching(0)},
 			expected: true,
 		},
 		{
 			name:     "does not match if a later filter rejects",
-			chain:    note.FilterChain{matching(0), rejecting()},
+			chain:    search.FilterChain[note.Note]{matching(0), rejecting()},
 			expected: false,
 		},
 		{
 			name:     "does not match if an earlier filter rejects",
-			chain:    note.FilterChain{rejecting(), matching(0)},
+			chain:    search.FilterChain[note.Note]{rejecting(), matching(0)},
 			expected: false,
 		},
 		{
 			name:        "collects the matches of a single filter",
-			chain:       note.FilterChain{matching(2)},
+			chain:       search.FilterChain[note.Note]{matching(2)},
 			expected:    true,
 			expectedLen: 2,
 		},
 		{
 			name:        "collects the matches of every filter",
-			chain:       note.FilterChain{matching(1), matching(2)},
+			chain:       search.FilterChain[note.Note]{matching(1), matching(2)},
 			expected:    true,
 			expectedLen: 3,
 		},
 		{
 			name:        "skips filters that match without reporting matches",
-			chain:       note.FilterChain{matching(1), matching(0), matching(2)},
+			chain:       search.FilterChain[note.Note]{matching(1), matching(0), matching(2)},
 			expected:    true,
 			expectedLen: 3,
 		},
 		{
 			name:     "matches without matches if no filter reports any",
-			chain:    note.FilterChain{matching(0), matching(0)},
+			chain:    search.FilterChain[note.Note]{matching(0), matching(0)},
 			expected: true,
 		},
 		{
 			name:     "discards the matches collected before a rejection",
-			chain:    note.FilterChain{matching(2), rejecting()},
+			chain:    search.FilterChain[note.Note]{matching(2), rejecting()},
 			expected: false,
 		},
 	}
@@ -169,12 +214,12 @@ func TestFilterChainApply(t *testing.T) {
 
 func TestFilterChainApplyStopsAtTheFirstRejection(t *testing.T) {
 	calls := 0
-	counting := func(note.Note) (bool, []note.Match) {
+	counting := func(note.Note) (bool, []search.Match) {
 		calls++
 		return true, nil
 	}
 
-	chain := note.FilterChain{rejecting(), counting}
+	chain := search.FilterChain[note.Note]{rejecting(), counting}
 
 	if ok, _ := chain.Apply(note.New("Any")); ok {
 		t.Error("Apply(note) = true, want false")
@@ -188,41 +233,41 @@ func TestFilterChainApplyStopsAtTheFirstRejection(t *testing.T) {
 func TestSearch(t *testing.T) {
 	type testcase struct {
 		name     string
-		chain    note.FilterChain
+		chain    search.FilterChain[note.Note]
 		expected []string
 	}
 
 	testcases := []testcase{
 		{
 			name:  "returns every note if the chain matches everything",
-			chain: note.FilterChain{matching(0)},
+			chain: search.FilterChain[note.Note]{matching(0)},
 			expected: []string{
 				"Groceries", "Reading list", "01.01.2026", "Groceries run",
 			},
 		},
 		{
 			name:     "returns no results if the chain rejects everything",
-			chain:    note.FilterChain{rejecting()},
+			chain:    search.FilterChain[note.Note]{rejecting()},
 			expected: []string{},
 		},
 		{
 			name:     "returns no results for an empty chain",
-			chain:    note.FilterChain{},
+			chain:    search.FilterChain[note.Note]{},
 			expected: []string{},
 		},
 		{
 			name:     "returns only the notes the chain matches",
-			chain:    note.FilterChain{withTitle("Reading list")},
+			chain:    search.FilterChain[note.Note]{withTitle("Reading list")},
 			expected: []string{"Reading list"},
 		},
 		{
 			name:     "returns child notes of non-matching parents as results of their own",
-			chain:    note.FilterChain{withTitle("Groceries run")},
+			chain:    search.FilterChain[note.Note]{withTitle("Groceries run")},
 			expected: []string{"Groceries run"},
 		},
 		{
 			name:     "applies every filter in the chain",
-			chain:    note.FilterChain{withTitle("Groceries", "Reading list"), withTitle("Groceries")},
+			chain:    search.FilterChain[note.Note]{withTitle("Groceries", "Reading list"), withTitle("Groceries")},
 			expected: []string{"Groceries"},
 		},
 	}
@@ -231,7 +276,7 @@ func TestSearch(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			notes := parseNotes(t, searchFixture)
 
-			got := resultTitles(note.Search(notes, tc.chain))
+			got := resultTitles(search.Search(note.Flat(notes), tc.chain))
 
 			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
 				t.Errorf("Search(notes, chain) mismatch (-want +got):\n%s", diff)
@@ -260,7 +305,7 @@ Also about x.
 
 	notes := parseNotes(t, input)
 
-	got := resultTitles(note.Search(notes, note.FilterChain{matching(0)}))
+	got := resultTitles(search.Search(note.Flat(notes), search.FilterChain[note.Note]{matching(0)}))
 	want := []string{
 		"01.01.2026", "Child 1", "Child 2", "02.01.2026",
 	}
@@ -272,31 +317,31 @@ Also about x.
 
 func TestSearchReturnsMatchesWithEachResult(t *testing.T) {
 	notes := parseNotes(t, searchFixture)
-	chain := note.FilterChain{matching(1), matching(2)}
+	chain := search.FilterChain[note.Note]{matching(1), matching(2)}
 
-	got := note.Search(notes, chain)
+	got := search.Search(note.Flat(notes), chain)
 	if len(got) == 0 {
 		t.Fatal("Search(notes, chain) returned no results, want all notes")
 	}
 
 	for _, r := range got {
 		if len(r.Matches) != 3 {
-			t.Errorf("Search(notes, chain) matches for %q = %d, want 3", r.Note.Title, len(r.Matches))
+			t.Errorf("Search(notes, chain) matches for %q = %d, want 3", r.Item.Title, len(r.Matches))
 		}
 	}
 }
 
 func TestSearchHandlesEmptyInput(t *testing.T) {
-	chain := note.FilterChain{matching(0)}
+	chain := search.FilterChain[note.Note]{matching(0)}
 
 	t.Run("empty slice", func(t *testing.T) {
-		if got := note.Search([]note.Note{}, chain); len(got) != 0 {
+		if got := search.Search([]note.Note{}, chain); len(got) != 0 {
 			t.Errorf("Search([], chain) = %v, want no results", resultTitles(got))
 		}
 	})
 
 	t.Run("nil slice", func(t *testing.T) {
-		if got := note.Search(nil, chain); len(got) != 0 {
+		if got := search.Search(nil, chain); len(got) != 0 {
 			t.Errorf("Search(nil, chain) = %v, want no results", resultTitles(got))
 		}
 	})
@@ -306,7 +351,7 @@ func TestSearchDoesNotModifyInput(t *testing.T) {
 	notes := parseNotes(t, searchFixture)
 	before := parseNotes(t, searchFixture)
 
-	note.Search(notes, note.FilterChain{matching(0)})
+	search.Search(note.Flat(notes), search.FilterChain[note.Note]{matching(0)})
 
 	if diff := cmp.Diff(searchResultTitles(before), searchResultTitles(notes)); diff != "" {
 		t.Errorf("Search() modified its input (-before +after):\n%s", diff)

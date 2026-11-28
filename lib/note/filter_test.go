@@ -1,15 +1,54 @@
 package note_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 	"github.com/andreasphil/one/util"
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 )
 
-func applies(f note.Filter, n note.Note) bool {
+func parseNotes(t *testing.T, input string) []note.Note {
+	t.Helper()
+
+	notes, err := note.Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+
+	return notes
+}
+
+const searchFixture = `# Groceries
+
+Buy milk and eggs.
+
+# Reading list
+
+Books to read: SICP, TAOCP.
+
+# 01.01.2026
+
+Standup at 9.
+
+## Groceries run
+
+Went to the store for milk.
+`
+
+func resultTitles(results []search.Result[note.Note]) []string {
+	titles := make([]string, len(results))
+	for i, r := range results {
+		titles[i] = r.Item.Title
+	}
+
+	return titles
+}
+
+func applies(f search.Filter[note.Note], n note.Note) bool {
 	ok, _ := f(n)
 	return ok
 }
@@ -21,50 +60,6 @@ func tagged(title string, tags ...string) note.Note {
 	}
 
 	return note.Note{Title: title, Tags: util.NewSetFrom(values)}
-}
-
-func TestFilterNot(t *testing.T) {
-	type testcase struct {
-		name     string
-		filter   note.Filter
-		expected bool
-	}
-
-	testcases := []testcase{
-		{
-			name:     "rejects what the filter matches",
-			filter:   matching(0),
-			expected: false,
-		},
-		{
-			name:     "matches what the filter rejects",
-			filter:   rejecting(),
-			expected: true,
-		},
-		{
-			name:     "cancels out when applied twice",
-			filter:   note.FilterNot(rejecting()),
-			expected: false,
-		},
-	}
-
-	for _, tc := range testcases {
-		t.Run(tc.name, func(t *testing.T) {
-			got := applies(note.FilterNot(tc.filter), note.New("Any"))
-
-			if got != tc.expected {
-				t.Errorf("FilterNot(filter)(note) = %v, want %v", got, tc.expected)
-			}
-		})
-	}
-}
-
-func TestFilterNotDiscardsMatches(t *testing.T) {
-	_, got := note.FilterNot(rejecting())(note.New("Any"))
-
-	if len(got) != 0 {
-		t.Errorf("FilterNot(filter)(note) matches = %d, want 0", len(got))
-	}
 }
 
 func TestFilterHasTag(t *testing.T) {
@@ -259,9 +254,9 @@ func TestFilterExactPhrase(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			notes := parseNotes(t, searchFixture)
-			chain := note.FilterChain{note.FilterExactPhrase(tc.phrase, false)}
+			chain := search.FilterChain[note.Note]{note.FilterExactPhrase(tc.phrase, false)}
 
-			got := resultTitles(note.Search(notes, chain))
+			got := resultTitles(search.Search(note.Flat(notes), chain))
 
 			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
 				t.Errorf("FilterExactPhrase(%q, false) mismatch (-want +got):\n%s", tc.phrase, diff)
@@ -298,9 +293,9 @@ func TestFilterExactPhraseCaseSensitive(t *testing.T) {
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			notes := parseNotes(t, searchFixture)
-			chain := note.FilterChain{note.FilterExactPhrase(tc.phrase, true)}
+			chain := search.FilterChain[note.Note]{note.FilterExactPhrase(tc.phrase, true)}
 
-			got := resultTitles(note.Search(notes, chain))
+			got := resultTitles(search.Search(note.Flat(notes), chain))
 
 			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
 				t.Errorf("FilterExactPhrase(%q, true) mismatch (-want +got):\n%s", tc.phrase, diff)
@@ -341,9 +336,9 @@ Matching everything is fun.
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			notes := parseNotes(t, input)
-			chain := note.FilterChain{note.FilterExactPhrase(tc.phrase, false)}
+			chain := search.FilterChain[note.Note]{note.FilterExactPhrase(tc.phrase, false)}
 
-			got := resultTitles(note.Search(notes, chain))
+			got := resultTitles(search.Search(note.Flat(notes), chain))
 
 			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
 				t.Errorf("FilterExactPhrase(%q, false) mismatch (-want +got):\n%s", tc.phrase, diff)
@@ -378,7 +373,7 @@ x := 1
 
 	testcases := []struct {
 		name     string
-		filter   note.Filter
+		filter   search.Filter[note.Note]
 		expected []string
 	}{
 		{"has quote", note.FilterHasQuote(), []string{"Quote", "Both"}},
@@ -388,7 +383,7 @@ x := 1
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
 			notes := parseNotes(t, input)
-			got := resultTitles(note.Search(notes, note.FilterChain{tc.filter}))
+			got := resultTitles(search.Search(note.Flat(notes), search.FilterChain[note.Note]{tc.filter}))
 
 			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
 				t.Errorf("mismatch (-want +got):\n%s", diff)

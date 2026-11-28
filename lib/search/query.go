@@ -44,7 +44,7 @@ const (
 	afterDash
 )
 
-func ParseSearch(query string) (ParsedQuery, error) {
+func ParseQuery(query string) (ParsedQuery, error) {
 	query = query + " "
 	segments := []QuerySegment{}
 

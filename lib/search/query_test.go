@@ -8,7 +8,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestParseSearch(t *testing.T) {
+func TestParseQuery(t *testing.T) {
 	type testcase struct {
 		name     string
 		query    string
@@ -233,7 +233,7 @@ func TestParseSearch(t *testing.T) {
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, _ := search.ParseSearch(tc.query)
+			got, _ := search.ParseQuery(tc.query)
 
 			if diff := cmp.Diff(tc.expected, got); diff != "" {
 				t.Errorf("ParseSearch(%v) mismatch (-want +got):\n%s", tc.query, diff)
@@ -242,7 +242,7 @@ func TestParseSearch(t *testing.T) {
 	}
 }
 
-func TestParseSearchErrors(t *testing.T) {
+func TestParseQueryErrors(t *testing.T) {
 	type testcase struct {
 		name     string
 		query    string
@@ -294,7 +294,7 @@ func TestParseSearchErrors(t *testing.T) {
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := search.ParseSearch(tc.query)
+			_, err := search.ParseQuery(tc.query)
 
 			if !errors.Is(err, tc.expected) {
 				t.Errorf("ParseSearch(%q) error = %v, want %v", tc.query, err, tc.expected)

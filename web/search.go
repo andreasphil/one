@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 )
 
 func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
@@ -18,7 +19,7 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		query := r.URL.Query().Get("query")
 
-		notes := note.Search(provider.Notes(), note.FilterChain{note.FilterExactPhrase(query, false)})
+		notes := search.Search(note.Flat(provider.Notes()), search.FilterChain[note.Note]{note.FilterExactPhrase(query, false)})
 
 		results, err := mapToSearchResults(notes, renderer)
 		if err != nil {

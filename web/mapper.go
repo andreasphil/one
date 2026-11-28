@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 )
 
 // Note meta ----------------------------------------------
@@ -101,8 +102,8 @@ type searchResult struct {
 	HTML  template.HTML
 }
 
-func newSearchResult(r note.Result, renderer markdownRenderer) (searchResult, error) {
-	n := r.Note
+func newSearchResult(r search.Result[note.Note], renderer markdownRenderer) (searchResult, error) {
+	n := r.Item
 
 	html, err := renderer.render(n.Content())
 	if err != nil {
@@ -117,7 +118,7 @@ func newSearchResult(r note.Result, renderer markdownRenderer) (searchResult, er
 	return searchResult{Title: n.Title, Slug: n.Slug(), Date: date, HTML: html}, nil
 }
 
-func mapToSearchResults(r []note.Result, renderer markdownRenderer) ([]searchResult, error) {
+func mapToSearchResults(r []search.Result[note.Note], renderer markdownRenderer) ([]searchResult, error) {
 	m := make([]searchResult, 0, len(r))
 
 	for _, i := range r {

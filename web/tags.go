@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 )
 
 type getTagData struct {
@@ -25,7 +26,7 @@ func getTag(provider NotesProvider, renderer markdownRenderer) handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		tag := note.NewTag(r.PathValue("tag"))
 
-		notes := note.Search(provider.Notes(), note.FilterChain{note.FilterHasTag(tag)})
+		notes := search.Search(note.Flat(provider.Notes()), search.FilterChain[note.Note]{note.FilterHasTag(tag)})
 
 		results, err := mapToSearchResults(notes, renderer)
 		if err != nil {

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
 	"github.com/andreasphil/one/util"
 	"github.com/andreasphil/one/web"
 	"github.com/google/go-cmp/cmp"
@@ -184,10 +185,10 @@ func TestMapToTags(t *testing.T) {
 	})
 }
 
-func toSearchResults(notes []note.Note) []note.Result {
-	results := make([]note.Result, 0, len(notes))
+func toSearchResults(notes []note.Note) []search.Result[note.Note] {
+	results := make([]search.Result[note.Note], 0, len(notes))
 	for _, n := range notes {
-		results = append(results, note.Result{Note: n})
+		results = append(results, search.Result[note.Note]{Item: n})
 	}
 
 	return results
@@ -239,7 +240,7 @@ func TestNewSearchResult(t *testing.T) {
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := web.NewSearchResult(note.Result{Note: tc.note}, renderer)
+			got, err := web.NewSearchResult(search.Result[note.Note]{Item: tc.note}, renderer)
 			if err != nil {
 				t.Fatalf("NewSearchResult() error = %v", err)
 			}
@@ -255,7 +256,7 @@ func TestNewSearchResultResolvesWikiLinks(t *testing.T) {
 	notes := parseNotes(t, "# Groceries\n\nSee [[Reading list]] and [[Nonexistent]].\n\n# Reading list\n\nBooks.\n")
 	renderer := newTestMarkdownRenderer(notes)
 
-	result, err := web.NewSearchResult(note.Result{Note: notes[0]}, renderer)
+	result, err := web.NewSearchResult(search.Result[note.Note]{Item: notes[0]}, renderer)
 	if err != nil {
 		t.Fatalf("NewSearchResult() error = %v", err)
 	}
@@ -295,7 +296,7 @@ func TestMapToSearchResults(t *testing.T) {
 	})
 
 	t.Run("returns an empty slice for no notes", func(t *testing.T) {
-		for name, results := range map[string][]note.Result{"nil": nil, "empty": {}} {
+		for name, results := range map[string][]search.Result[note.Note]{"nil": nil, "empty": {}} {
 			t.Run(name, func(t *testing.T) {
 				got, err := web.MapToSearchResults(results, renderer)
 				if err != nil {
