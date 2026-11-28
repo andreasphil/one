@@ -4,13 +4,16 @@ import { getIcons } from "../state/icons.js";
 import { getNotes } from "../state/notes.js";
 import { getTags } from "../state/tags.js";
 
+/** @import { Command } from "@andreasphil/command-bar" */
+/** @import { NoteMeta } from "../lib/types.ts" */
+
 export function init() {
   const { getElement: icon } = getIcons();
   const { notes } = getNotes();
   const { tags } = getTags();
   const { register } = useCommands();
 
-  /** @param {import("../lib/types.js").NoteMeta} note */
+  /** @param {NoteMeta} note */
   function formatNoteTitle(note) {
     let title = note.Title;
     if (note.IsChildNote && note.Date) title = `${title} (${formatDate(new Date(note.Date))})`;
@@ -18,7 +21,7 @@ export function init() {
     return title;
   }
 
-  /** @type {import("../lib/commands.js").Command[]} */
+  /** @type {Command[]} */
   const notesCommands = notes.map((i) => ({
     id: `note:open:${i.Slug}`,
     name: formatNoteTitle(i),
@@ -27,7 +30,7 @@ export function init() {
     action: newNavigationAction(`/notes/${i.Slug}/`),
   }));
 
-  /** @type {import("../lib/commands.js").Command[]} */
+  /** @type {Command[]} */
   const tagsCommands = tags.map((i) => ({
     id: `tag:open:${i}`,
     name: i,
@@ -37,7 +40,7 @@ export function init() {
     action: newNavigationAction(`/tags/${i}/`),
   }));
 
-  /** @type {import("../lib/commands.js").Command[]} */
+  /** @type {Command[]} */
   const commands = [
     // Navigation
     {

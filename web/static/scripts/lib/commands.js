@@ -1,7 +1,5 @@
 import { CommandBar } from "@andreasphil/command-bar";
 
-/** @typedef {import("@andreasphil/command-bar").Command} Command */
-
 /** @param {string} url */
 export function newNavigationAction(url) {
   return () => {

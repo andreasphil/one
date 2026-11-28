@@ -1,7 +1,9 @@
 import { hydrate } from "../lib/ssr.js";
 
+/** @import { NoteMeta } from "../lib/types.ts" */
+
 function createNotesState(src = "clientState.NotesMeta") {
-  /** @type {import("../lib/types.js").NoteMeta[]} */
+  /** @type {NoteMeta[]} */
   const notes = hydrate(src);
 
   return { notes };
