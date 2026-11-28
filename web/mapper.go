@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"html/template"
 	"slices"
+	"strings"
 	"time"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 	"github.com/andreasphil/one/lib/search"
 )
@@ -88,6 +90,39 @@ func mapToTags(n []note.Note) []string {
 	for _, tag := range tags {
 		m = append(m, tag.Name())
 	}
+
+	return m
+}
+
+// Saved ------------------------------------------------
+
+type savedLink struct {
+	Kind    config.Kind
+	Title   string
+	URL     string
+	Current bool
+}
+
+func mapToSavedLinks(saved []config.Saved, notes []note.Note, current config.Saved) []savedLink {
+	m := make([]savedLink, 0, len(saved))
+
+	for _, s := range saved {
+		title := s.Value
+
+		if s.Kind == config.KindNote {
+			n, found := note.FindBySlug(notes, s.Value)
+			if !found {
+				continue
+			}
+			title = n.Title
+		}
+
+		m = append(m, savedLink{Kind: s.Kind, Title: title, URL: savedURL(s), Current: s == current})
+	}
+
+	slices.SortStableFunc(m, func(a, b savedLink) int {
+		return strings.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title))
+	})
 
 	return m
 }

@@ -8,24 +8,31 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 )
 
 //go:embed templates
 var templatesFS embed.FS
 
-type data[T any] struct {
-	CurrentURL string
-	NotesMeta  []noteMeta
-	Tags       []string
+const recentNotesLimit = 20
 
-	Title string
-	Data  T
+type data[T any] struct {
+	CurrentURL  string
+	NotesMeta   []noteMeta
+	RecentNotes []noteMeta
+	Tags        []string
+	Saved       []savedLink
+	IsSaved     bool
+
+	Title    string
+	Saveable config.Saved
+	Data     T
 }
 
 type renderFunc[T any] func(http.ResponseWriter, *http.Request, data[T]) error
 
-func newRenderFunc[T any](provider NotesProvider, name string) renderFunc[T] {
+func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string) renderFunc[T] {
 	helpers := template.FuncMap{
 		"hasPrefix": strings.HasPrefix,
 
@@ -56,10 +63,14 @@ func newRenderFunc[T any](provider NotesProvider, name string) renderFunc[T] {
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
 		notes := provider.Notes()
+		cfg := store.Config()
 
 		data.CurrentURL = r.URL.Path
 		data.NotesMeta = mapToNoteMeta(note.Flat(notes))
+		data.RecentNotes = data.NotesMeta[:min(recentNotesLimit, len(data.NotesMeta))]
 		data.Tags = mapToTags(notes)
+		data.Saved = mapToSavedLinks(cfg.Saved, notes, data.Saveable)
+		data.IsSaved = cfg.IsSaved(data.Saveable)
 
 		var buf bytes.Buffer
 		if err := t.ExecuteTemplate(&buf, name, data); err != nil {

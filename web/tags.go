@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 	"github.com/andreasphil/one/lib/search"
 )
@@ -12,16 +13,16 @@ type getTagData struct {
 	Tag     string
 }
 
-func getTags(provider NotesProvider) handler {
-	render := newRenderFunc[getTagData](provider, "get_tags.html")
+func getTags(provider NotesProvider, store ConfigStore) handler {
+	render := newRenderFunc[getTagData](provider, store, "get_tags.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		return render(w, r, data[getTagData]{Title: "Tags"})
 	}
 }
 
-func getTag(provider NotesProvider, renderer markdownRenderer) handler {
-	render := newRenderFunc[getTagData](provider, "get_tags.html")
+func getTag(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
+	render := newRenderFunc[getTagData](provider, store, "get_tags.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		tag := note.NewTag(r.PathValue("tag"))
@@ -40,8 +41,9 @@ func getTag(provider NotesProvider, renderer markdownRenderer) handler {
 		title := tag.String()
 
 		return render(w, r, data[getTagData]{
-			Title: title,
-			Data:  getTagData{Results: results, Tag: tag.Name()},
+			Title:    title,
+			Saveable: config.Saved{Kind: config.KindTag, Value: tag.Name()},
+			Data:     getTagData{Results: results, Tag: tag.Name()},
 		})
 	}
 }

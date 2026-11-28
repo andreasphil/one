@@ -33,6 +33,7 @@ func serve(args webArgs, _ io.Writer, stderr io.Writer) error {
 
 	router := web.NewRouter(web.RouterArgs{
 		Notes:       provider,
+		Config:      newFileConfigStore(args.input, stderr),
 		Attachments: attachments,
 		Errors:      stderr,
 	})

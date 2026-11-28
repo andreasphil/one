@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 	"github.com/andreasphil/one/lib/search"
 )
 
-func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
+func getSearch(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
 	type getSearchData struct {
 		Results []searchResult
 		Matches map[string][]search.Match
@@ -16,7 +17,7 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 		Error   string
 	}
 
-	render := newRenderFunc[getSearchData](provider, "get_search.html")
+	render := newRenderFunc[getSearchData](provider, store, "get_search.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		query := r.URL.Query().Get("query")
@@ -42,8 +43,9 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 		}
 
 		return render(w, r, data[getSearchData]{
-			Title: title,
-			Data:  getSearchData{Results: results, Matches: mapToSearchMatches(found), Query: query},
+			Title:    title,
+			Saveable: config.Saved{Kind: config.KindSearch, Value: query},
+			Data:     getSearchData{Results: results, Matches: mapToSearchMatches(found), Query: query},
 		})
 	}
 }

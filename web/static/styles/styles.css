@@ -9,6 +9,7 @@
 @import "./components/copy-button.css" layer(components);
 @import "./components/media.css" layer(components);
 @import "./components/recent-searches.css" layer(components);
+@import "./components/save-button.css" layer(components);
 @import "./components/search-results.css" layer(components);
 @import "./components/sticky-title.css" layer(components);
 @import "./components/tag.css" layer(components);
@@ -38,6 +39,14 @@
 }
 
 :root {
+  --c-highlight: oklch(92% 0.15 83);
+  --highlight-50: color-mix(in oklab, var(--c-bg), var(--c-highlight) 9%);
+  --highlight-100: color-mix(in oklab, var(--c-bg), var(--c-highlight) 18%);
+  --highlight-200: color-mix(in oklab, var(--c-bg), var(--c-highlight) 40%);
+  --highlight-300: color-mix(in oklab, var(--c-bg), var(--c-highlight) 60%);
+  --highlight-400: color-mix(in oklab, var(--c-bg), var(--c-highlight) 70%);
+  --highlight-500: var(--c-highlight);
+
   --font-family-display: Georgia, serif;
   --main-section-spacing-y: calc(3rem + 1rem * progress(100dvw, 90rem, 120rem));
 }

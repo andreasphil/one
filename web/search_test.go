@@ -38,7 +38,7 @@ func TestGetSearchWithoutQueryShowsOnlySearchBox(t *testing.T) {
 		"<title>Search - One</title>",
 		`id="searchbox"`,
 		`value=""`,
-		"4 Notes",
+		"Recent",
 	)
 
 	for _, unwanted := range []string{"result for", "results for", "No search results."} {

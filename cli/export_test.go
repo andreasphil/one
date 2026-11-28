@@ -1,5 +1,11 @@
 package cli
 
-type FileNotesProvider = fileNotesProvider
+type (
+	FileNotesProvider = fileNotesProvider
+	FileConfigStore   = fileConfigStore
+)
 
-var NewFileNotesProvider = newFileNotesProvider
+var (
+	NewFileNotesProvider = newFileNotesProvider
+	NewFileConfigStore   = newFileConfigStore
+)

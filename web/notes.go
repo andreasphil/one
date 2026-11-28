@@ -4,15 +4,16 @@ import (
 	"html/template"
 	"net/http"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 )
 
-func getNotes(provider NotesProvider, renderer markdownRenderer) handler {
+func getNotes(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
 	type getNotesData struct {
 		Notes []noteCard
 	}
 
-	render := newRenderFunc[getNotesData](provider, "get_notes.html")
+	render := newRenderFunc[getNotesData](provider, store, "get_notes.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		notes := mapToNoteCards(note.Flat(provider.Notes()), renderer)
@@ -24,14 +25,14 @@ func getNotes(provider NotesProvider, renderer markdownRenderer) handler {
 	}
 }
 
-func getNote(provider NotesProvider, renderer markdownRenderer) handler {
+func getNote(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
 	type getNoteData struct {
 		Note        note.Note
 		HTML        template.HTML
 		Connections []note.Note
 	}
 
-	render := newRenderFunc[getNoteData](provider, "get_note.html")
+	render := newRenderFunc[getNoteData](provider, store, "get_note.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		slug := r.PathValue("slug")
@@ -47,7 +48,8 @@ func getNote(provider NotesProvider, renderer markdownRenderer) handler {
 		}
 
 		return render(w, r, data[getNoteData]{
-			Title: n.Title,
+			Title:    n.Title,
+			Saveable: config.Saved{Kind: config.KindNote, Value: n.Slug()},
 			Data: getNoteData{
 				Note:        n,
 				HTML:        html,

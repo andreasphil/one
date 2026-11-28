@@ -50,6 +50,9 @@
             {{- end -}}
           </li>
           <li>
+            {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved "Labeled" true) }}
+          </li>
+          <li>
             <span>
               <button
                 commandfor="notemenu"

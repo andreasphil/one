@@ -148,14 +148,14 @@ func TestGetNotesListsChildNotesFlatInNavigation(t *testing.T) {
 	nav := body[strings.Index(body, `<nav class="navigation" id="navigation">`):strings.Index(body, "</aside>")]
 
 	assertContainsAll(t, nav,
-		"3 Notes",
+		"Recent",
 		`href="/notes/2026-02-01-groceries-run/"`,
 	)
 
-	// The sidebar is flat, so it only has the list of links at the top and the
-	// list of notes below it, with nothing nested inside either.
-	if n := strings.Count(nav, "<ul>"); n != 2 {
-		t.Errorf("lists in the navigation = %d, want 2 (it should be flat):\n%s", n, nav)
+	// The sidebar is flat, so it only has the list of links at the top, the
+	// saved items, and the list of notes below it, with nothing nested inside.
+	if n := strings.Count(nav, "<ul>"); n != 3 {
+		t.Errorf("lists in the navigation = %d, want 3 (it should be flat):\n%s", n, nav)
 	}
 }
 

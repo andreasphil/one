@@ -1,0 +1,15 @@
+.save-button {
+  --internal-fg: var(--c-fg-variant);
+  --internal-hover: light-dark(var(--highlight-100), var(--highlight-50));
+
+  outline-color: var(--c-highlight);
+
+  &:hover,
+  &[aria-pressed="true"] {
+    --internal-fg: light-dark(oklch(from var(--c-highlight) 84% c h), var(--c-highlight));
+  }
+
+  &[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+}

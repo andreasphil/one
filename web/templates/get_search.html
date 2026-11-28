@@ -29,10 +29,13 @@
         </p>
       </div>
     {{ else if .Data.Query }}
-      <output class="caps font-size-small color-primary font-weight-medium">
-        {{ len .Data.Results }} result{{ if ne (len .Data.Results) 1 }}s{{ end }} for
-        "{{ .Data.Query }}"
-      </output>
+      <div class="results-heading">
+        <output class="caps font-size-small color-primary font-weight-medium">
+          {{ len .Data.Results }} result{{ if ne (len .Data.Results) 1 }}s{{ end }} for
+          "{{ .Data.Query }}"
+        </output>
+        {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved) }}
+      </div>
 
       <x-stickytitle for="results"></x-stickytitle>
 

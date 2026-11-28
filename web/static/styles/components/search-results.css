@@ -35,9 +35,8 @@
 }
 
 ::highlight(search-match) {
-  --search-match-c: oklch(92% 0.15 83);
-  --search-match-bg: light-dark(var(--search-match-c), alpha(from var(--search-match-c) / 20%));
-  --search-match-fg: light-dark(var(--c-fg), var(--search-match-c));
+  --search-match-bg: light-dark(var(--c-highlight), alpha(from var(--c-highlight) / 15%));
+  --search-match-fg: light-dark(var(--c-fg), var(--c-highlight));
 
   background: var(--search-match-bg);
   color: var(--search-match-fg);

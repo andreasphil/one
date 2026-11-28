@@ -1,0 +1,25 @@
+{{ $label := "Save" }}
+{{ if .Saved }}{{ $label = "Remove from saved" }}{{ end }}
+<form method="post" action="/saved/" class="save-form">
+  <input type="hidden" name="kind" value="{{ .Item.Kind }}" />
+  <input type="hidden" name="value" value="{{ .Item.Value }}" />
+  <input type="hidden" name="saved" value="{{ not .Saved }}" />
+  {{ if .Labeled }}
+    <button type="submit" class="save-button" variant="muted" aria-pressed="{{ .Saved }}">
+      {{ template "star.svg" }}
+      {{ if .Saved }}Saved{{ else }}Save{{ end }}
+    </button>
+  {{ else }}
+    <button
+      type="submit"
+      class="save-button"
+      variant="ghost"
+      size="small"
+      aria-pressed="{{ .Saved }}"
+      data-tooltip="{{ $label }}"
+    >
+      {{ template "star.svg" }}
+      <span class="visually-hidden">{{ $label }}</span>
+    </button>
+  {{ end }}
+</form>

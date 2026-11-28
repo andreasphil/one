@@ -30,10 +30,13 @@
     </div>
 
     {{ if .Data.Tag }}
-      <h2 class="caps font-size-small color-primary font-weight-medium">
-        {{ len .Data.Results }} note{{ if ne (len .Data.Results) 1 }}s{{ end }} tagged
-        "{{ .Data.Tag }}"
-      </h2>
+      <div class="results-heading">
+        <h2 class="caps font-size-small color-primary font-weight-medium">
+          {{ len .Data.Results }} note{{ if ne (len .Data.Results) 1 }}s{{ end }} tagged
+          "{{ .Data.Tag }}"
+        </h2>
+        {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved) }}
+      </div>
 
       <x-stickytitle for="results"></x-stickytitle>
 
