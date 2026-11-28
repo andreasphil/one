@@ -17,7 +17,6 @@ const (
 	green  = "\033[32m"
 	gray   = "\033[90m"
 
-	// 256 color palette colors
 	plum = "\033[38;5;176m"
 )
 
@@ -39,8 +38,6 @@ func logf(w io.Writer, marker string, format string, v ...any) {
 	fmt.Fprintf(w, " "+marker+" "+format+"\n", v...)
 }
 
-// Debugf writes a debug message to w if the ONE_DEBUG environment variable is
-// set.
 func Debugf(w io.Writer, format string, v ...any) {
 	if _, ok := os.LookupEnv("ONE_DEBUG"); ok {
 		logf(w, style(gray, "-"), format, v...)

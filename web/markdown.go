@@ -59,8 +59,6 @@ func (m markdownRenderer) render(input string) (template.HTML, error) {
 
 const excerptWords = 30
 
-// excerpt returns the first 30 words of the plain text of input. Longer text is
-// truncated and ends with "...". Code blocks are skipped.
 func (m markdownRenderer) excerpt(input string) string {
 	src := []byte(input)
 	var text strings.Builder

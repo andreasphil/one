@@ -29,16 +29,10 @@ export class CopyButton extends BaseElement {
     return this.getAttribute("label");
   }
 
-  /** Plain string value * */
   get value() {
     return this.getAttribute("value");
   }
 
-  /**
-   * Should be set to the ID of an HTML element. When set, the value is taken from that HTML
-   * element. If it is a script tag with type `text/plain`, the content is copied as plain text. If
-   * it is a regular HTML element, the content is copied as rich text.
-   */
   get valueFrom() {
     return this.getAttribute("valuefrom");
   }

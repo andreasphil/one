@@ -16,10 +16,6 @@ var queryVocabulary = search.Vocabulary[Note]{
 	},
 }
 
-// Query compiles a search query into filters for notes. Words and phrases match
-// the note's text, ignoring case unless they contain uppercase letters. Words
-// starting with "#" match tags, "has:tag", "has:quote", and "has:snippet" match
-// notes with any tag, a quote, or a snippet. A leading "-" negates a segment.
 func Query(query string) (search.FilterChain[Note], error) {
 	parsed, err := search.ParseQuery(query)
 	if err != nil {

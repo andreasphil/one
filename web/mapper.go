@@ -11,8 +11,6 @@ import (
 
 // Note meta ----------------------------------------------
 
-// noteDate keeps the time.Time API available to templates while serializing as
-// a plain YYYY-MM-DD string for clients.
 type noteDate struct{ time.Time }
 
 func (d noteDate) MarshalJSON() ([]byte, error) {

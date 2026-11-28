@@ -1,7 +1,5 @@
 package note
 
-// DuplicateSlugs returns the slugs of any notes (including children) that share
-// their slug with another note.
 func DuplicateSlugs(notes []Note) []string {
 	var order []string
 	counts := make(map[string]int)
@@ -25,8 +23,6 @@ func DuplicateSlugs(notes []Note) []string {
 	return duplicates
 }
 
-// CountEmptyTitles returns the number of notes (including children) that have
-// an empty title.
 func CountEmptyTitles(notes []Note) int {
 	count := 0
 
@@ -40,8 +36,6 @@ func CountEmptyTitles(notes []Note) int {
 	return count
 }
 
-// EmptyNotes returns any notes (including children) that are empty, see
-// Note.IsEmpty.
 func EmptyNotes(notes []Note) []Note {
 	var empty []Note
 

@@ -76,8 +76,6 @@ func TestNewNoteMetaOmitsZeroDate(t *testing.T) {
 func TestMapToNoteMeta(t *testing.T) {
 	date := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 
-	// mapToNoteMeta maps the flat list of notes each page is rendered with, see
-	// note.Flat.
 	notes := note.Flat([]note.Note{
 		{Title: "Root 1"},
 		{

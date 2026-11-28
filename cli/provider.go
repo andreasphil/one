@@ -36,8 +36,6 @@ func newFileNotesProvider(path string, logw io.Writer) (*fileNotesProvider, erro
 	return p, nil
 }
 
-// Notes returns the parsed notes, reparsing the file first if it changed since
-// the last time it was read.
 func (p *fileNotesProvider) Notes() []note.Note {
 	p.mu.Lock()
 	defer p.mu.Unlock()

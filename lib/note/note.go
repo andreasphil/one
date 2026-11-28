@@ -24,18 +24,14 @@ const (
 
 type Tag struct{ name string }
 
-// NewTag returns the Tag with the given name. The name may be given with or
-// without a leading "#".
 func NewTag(name string) Tag {
 	return Tag{name: strings.TrimPrefix(name, "#")}
 }
 
-// Name returns the tag without its leading "#".
 func (t Tag) Name() string {
 	return t.name
 }
 
-// String returns the tag including its leading "#".
 func (t Tag) String() string {
 	return "#" + t.name
 }
@@ -67,15 +63,12 @@ func New(title string) Note {
 	}
 }
 
-// Slug converts input into a lowercase, URL-friendly identifier.
 func Slug(input string) string {
 	slug := strings.ToLower(input)
 	slug = normalizeExp.ReplaceAllString(slug, "-")
 	return strings.Trim(slug, "-")
 }
 
-// Slug returns a URL-friendly identifier for the note. Slugs are not
-// necessarily unique, see DuplicateSlugs.
 func (n Note) Slug() string {
 	date := ""
 	if !n.Date.IsZero() {
@@ -94,15 +87,11 @@ func (n Note) Slug() string {
 	return date + "-" + title
 }
 
-// Content returns the note's raw content with the title heading removed and
-// surrounding whitespace trimmed.
 func (n Note) Content() string {
 	_, content, _ := strings.Cut(n.Raw, "\n")
 	return strings.TrimSpace(content)
 }
 
-// IsEmpty reports whether the note has no content. Notes with children are
-// never considered empty, even if their own content is empty.
 func (n Note) IsEmpty() bool {
 	return len(n.Children) == 0 && len(n.Content()) == 0
 }
@@ -123,7 +112,6 @@ func (n Note) IsStandalone() bool {
 	return n.Kind == KindStandalone
 }
 
-// String returns the note's raw markdown source (including children).
 func (n Note) String() string {
 	var raw strings.Builder
 	raw.WriteString(n.Raw)

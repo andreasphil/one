@@ -12,20 +12,16 @@ import (
 //go:embed static
 var staticFS embed.FS
 
-// NotesProvider supplies the notes the web interface renders.
 type NotesProvider interface {
 	Notes() []note.Note
 }
 
-// RouterArgs configures the router.
 type RouterArgs struct {
 	Notes       NotesProvider
 	Attachments fs.FS
 	Errors      io.Writer
 }
 
-// NewRouter creates a handler with the routes, templates and static files of
-// the notes UI.
 func NewRouter(args RouterArgs) http.Handler {
 	markdownRenderer := newMarkdownRenderer(func(target string) (string, bool) {
 		return note.ResolveSlug(args.Notes.Notes(), target)

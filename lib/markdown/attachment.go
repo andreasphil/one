@@ -41,9 +41,6 @@ func (n *MediaNode) Dump(_ []byte) *ast.NodeDump {
 
 // Parser -------------------------------------------------
 
-// NewAttachmentParser rewrites links and images pointing into the attachments
-// folder next to the notes file so they're served from prefix, and turns images
-// with a video or audio file extension into media nodes.
 func NewAttachmentParser(prefix string) parser.Extension {
 	return &attachmentParserExtension{prefix: prefix}
 }

@@ -112,7 +112,6 @@ func Parse(input io.Reader) ([]Note, error) {
 		shouldParse := fenceLen == 0
 
 		if shouldParse {
-			// Level 1 heading = new note
 			if title, found := strings.CutPrefix(line, "# "); found {
 				notes = append(notes, newRootNote(title))
 				root = last(notes)
@@ -121,10 +120,6 @@ func Parse(input io.Reader) ([]Note, error) {
 				return nil, ErrMissingHeading
 			}
 
-			// Level 2 heading =
-			// - if the root note is a daily note, create it as a child note with
-			// 	 that date
-			// - otherwise ignore
 			if childTitle, found := strings.CutPrefix(line, "## "); found && root != nil && root.IsDailyNote() {
 				childNote := New(cleanupTitle(childTitle))
 				childNote.Kind = KindChild
@@ -134,13 +129,11 @@ func Parse(input io.Reader) ([]Note, error) {
 				current = last(root.Children)
 			}
 
-			// Parse tags
 			tags := tagsExp.FindAllStringSubmatch(line, -1)
 			for _, tag := range tags {
 				current.Tags.Add(NewTag(tag[1]))
 			}
 
-			// Parse wiki links
 			for _, link := range linksExp.FindAllStringSubmatch(line, -1) {
 				current.Links.Add(link[1])
 			}
@@ -149,7 +142,6 @@ func Parse(input io.Reader) ([]Note, error) {
 				current.HasQuote = true
 			}
 
-			// Extract first emoji for icon
 			if current.Icon == "" {
 				if emojis := gomoji.FindAll(line); len(emojis) > 0 {
 					current.Icon = emojis[0].Character
@@ -166,7 +158,6 @@ func Parse(input io.Reader) ([]Note, error) {
 			fenceLen = 0
 		}
 
-		// Plain text note value
 		current.Raw += line + "\n"
 	}
 

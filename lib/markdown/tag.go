@@ -67,7 +67,7 @@ func (p *tagParser) Parse(parent ast.Node, block text.Reader, context parser.Con
 
 	line, segment := block.PeekLine()
 
-	i := 1 // skip "#"
+	i := 1
 	for i < len(line) {
 		r, size := utf8.DecodeRune(line[i:])
 		if !isTagRune(r) {

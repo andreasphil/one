@@ -26,10 +26,6 @@ func find(notes []Note, match func(Note) bool) (Note, bool) {
 	return found, ok
 }
 
-// Walk visits every note and its children, in depth-first, pre-order (i.e. a
-// note is visited before its children). fn is called once per note. Traversal
-// stops as soon as fn returns false, in which case Walk also returns false. If
-// every note was visited, Walk returns true.
 func Walk(notes []Note, fn func(Note) bool) bool {
 	for _, note := range notes {
 		if !fn(note) {
@@ -63,13 +59,6 @@ func FindBySlug(notes []Note, slug string) (Note, bool) {
 	})
 }
 
-// ResolveSlug returns the slug of the note matching target along with true,
-// ignoring case and any characters that slugs do not preserve. A note matches
-// if either its title or its own slug matches, so that a note can also be
-// linked by the slug shown in its URL. If several notes match, the first one in
-// depth-first, pre-order wins. If no note matches, it returns the slugified
-// target and false, so that links to notes that do not exist point at where the
-// note would live.
 func ResolveSlug(notes []Note, target string) (string, bool) {
 	slug := Slug(target)
 
@@ -103,9 +92,6 @@ func Tags(notes []Note) []Tag {
 	return values
 }
 
-// Connections returns the notes that target links to, as well as the notes that
-// link to target, without duplicates and sorted like Sort. Links that do not
-// resolve to a note and links from a note to itself are ignored.
 func Connections(notes []Note, target Note) []Note {
 	slug := target.Slug()
 	connected := map[string]Note{}

@@ -4,8 +4,6 @@ import "errors"
 
 var ErrInvalidFieldValue = errors.New("invalid query: unsupported field value")
 
-// Vocabulary defines how the segments of a parsed query translate into filters.
-// Fields not listed in Fields are treated as words.
 type Vocabulary[T any] struct {
 	Word   func(value string) Filter[T]
 	Phrase func(value string) Filter[T]

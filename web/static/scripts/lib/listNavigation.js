@@ -56,13 +56,8 @@ function select(item) {
 }
 
 /**
- * Keyboard navigation (j/k/J/K) between the elements matching a selector, using the URL fragment
- * as the selection.
- *
- * @param {string} selector Matches the navigable items. Each needs an id.
- * @param {{ activate?: string, signal?: AbortSignal }} [options] `activate`: if set, Enter clicks
- * the link matching this selector inside the current item. `signal`: removes the listener when
- * aborted.
+ * @param {string} selector
+ * @param {{ activate?: string, signal?: AbortSignal }} [options]
  */
 export function useListNavigation(selector, { activate, signal } = {}) {
   document.addEventListener(

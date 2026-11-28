@@ -11,7 +11,6 @@ export class StickyTitle extends BaseElement {
 
   #scheduleUpdate = debounce(() => this.#update(), 50, 200);
 
-  /** ID of the list whose items' titles are shown. */
   get for() {
     return this.getAttribute("for");
   }

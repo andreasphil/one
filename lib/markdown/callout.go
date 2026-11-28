@@ -104,9 +104,6 @@ func (t *calloutTransformer) Transform(doc *ast.Document, reader text.Reader, _ 
 	}
 }
 
-// parseCalloutMarker checks whether the first line of p is a callout marker
-// like "[!NOTE]". If it is, it returns the callout type and the inline nodes
-// that make up the marker.
 func parseCalloutMarker(p *ast.Paragraph, src []byte) (string, []ast.Node, bool) {
 	var line strings.Builder
 	var marker []ast.Node

@@ -11,8 +11,6 @@ import (
 )
 
 func TestNewWikiLinkParser(t *testing.T) {
-	// Stands in for the note lookup the web server passes in, falling back to
-	// the plain slug for notes that don't exist.
 	resolve := func(target string) (string, bool) {
 		slugs := map[string]string{
 			"Rehearsal":  "2026-06-27-rehearsal",

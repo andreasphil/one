@@ -30,8 +30,6 @@ func git(t *testing.T, args ...string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// newRepo creates an empty git repository isolated from the user's git config
-// and makes it the working directory for the rest of the test.
 func newRepo(t *testing.T) {
 	t.Helper()
 
