@@ -10,15 +10,25 @@
       <input
         id="searchbox"
         name="query"
+        class="surface no-border shadow-high"
+        data-focuskey="/"
         placeholder="Search..."
         type="search"
         value="{{ .Data.Query }}"
-        data-focuskey="/"
         {{ if not .Data.Query }}autofocus{{ end }}
       />
     </form>
 
-    {{ if .Data.Query }}
+    {{ if .Data.Error }}
+      <div fallback-for="error">
+        <p>{{ template "circle-x.svg" }}</p>
+        <p>
+          Something's wrong with this search.<br /><span class="color-variant"
+            >{{ .Data.Error }}</span
+          >
+        </p>
+      </div>
+    {{ else if .Data.Query }}
       <output class="caps font-size-small color-primary font-weight-medium">
         {{ len .Data.Results }} result{{ if ne (len .Data.Results) 1 }}s{{ end }} for
         "{{ .Data.Query }}"

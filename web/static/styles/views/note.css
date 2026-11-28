@@ -23,7 +23,7 @@
     min-width: 0;
     padding-block: var(--main-section-spacing-y);
 
-    @container(width >= 640px) {
+    @container (width >= 640px) {
       padding-right: 2rem;
     }
   }

@@ -12,6 +12,7 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 	type getSearchData struct {
 		Results []searchResult
 		Query   string
+		Error   string
 	}
 
 	render := newRenderFunc[getSearchData](provider, "get_search.html")
@@ -19,16 +20,22 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		query := r.URL.Query().Get("query")
 
-		notes := search.Search(note.Flat(provider.Notes()), search.FilterChain[note.Note]{note.FilterExactPhrase(query, false)})
-
-		results, err := mapToSearchResults(notes, renderer)
-		if err != nil {
-			return httpStatusErrorf(http.StatusUnprocessableEntity, "failed to render note to html: %v", err)
-		}
-
 		title := "Search"
 		if query != "" {
 			title += fmt.Sprintf(` for "%v"`, query)
+		}
+
+		chain, err := note.Query(query)
+		if err != nil {
+			return render(w, r, data[getSearchData]{
+				Title: title,
+				Data:  getSearchData{Query: query, Error: err.Error()},
+			})
+		}
+
+		results, err := mapToSearchResults(search.Search(note.Flat(provider.Notes()), chain), renderer)
+		if err != nil {
+			return httpStatusErrorf(http.StatusUnprocessableEntity, "failed to render note to html: %v", err)
 		}
 
 		return render(w, r, data[getSearchData]{

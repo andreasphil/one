@@ -186,3 +186,67 @@ func TestGetSearchWithNoNotesShowsFallback(t *testing.T) {
 
 	assertContainsAll(t, rec.Body.String(), "0 results for", "No search results.")
 }
+
+func TestGetSearchSupportsQuerySyntax(t *testing.T) {
+	type testcase struct {
+		name     string
+		query    string
+		expected string
+	}
+
+	testcases := []testcase{
+		{name: "words in any order", query: "eggs+buy", expected: "1 result for"},
+		{name: "exact phrase", query: "%22to+read%22", expected: "1 result for"},
+		{name: "tag", query: "%23shopping", expected: "2 results for"},
+		{name: "note property", query: "has%3Atag", expected: "2 results for"},
+		{name: "negation", query: "milk+-%23shopping", expected: "0 results for"},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			router, _ := newTestRouter(t, searchTaggedNotes)
+
+			rec := get(t, router, "/search/?query="+tc.query)
+
+			assertContainsAll(t, rec.Body.String(), tc.expected)
+		})
+	}
+}
+
+const searchTaggedNotes = `# Groceries
+
+Buy milk and eggs. #shopping
+
+# Reading list
+
+Books to read.
+
+## Groceries run
+
+Went to the store for milk. #shopping
+`
+
+func TestGetSearchShowsInvalidQuery(t *testing.T) {
+	router, _ := newTestRouter(t, searchNotes)
+
+	rec := get(t, router, "/search/?query=%22milk")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+	}
+
+	body := rec.Body.String()
+
+	assertContainsAll(t, body,
+		`fallback-for="error"`,
+		"Something's wrong with this search.",
+		"invalid query: unclosed quote at 0",
+		`value="&#34;milk"`,
+	)
+
+	for _, unwanted := range []string{"results for", "No search results.", "Recent searches"} {
+		if strings.Contains(body, unwanted) {
+			t.Errorf("body contains %q, want only the error for an invalid query:\n%s", unwanted, body)
+		}
+	}
+}
