@@ -6,3 +6,10 @@ export type NoteMeta = {
   IsDailyNote: boolean;
   IsChildNote: boolean;
 };
+
+/** Should mirror Match in lib/search/filter.go. */
+export type SearchMatch = {
+  kind: "text" | "tag";
+  value: string;
+  caseSensitive: boolean;
+};

@@ -11,6 +11,7 @@ import (
 func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 	type getSearchData struct {
 		Results []searchResult
+		Matches map[string][]search.Match
 		Query   string
 		Error   string
 	}
@@ -33,14 +34,16 @@ func getSearch(provider NotesProvider, renderer markdownRenderer) handler {
 			})
 		}
 
-		results, err := mapToSearchResults(search.Search(note.Flat(provider.Notes()), chain), renderer)
+		found := search.Search(note.Flat(provider.Notes()), chain)
+
+		results, err := mapToSearchResults(found, renderer)
 		if err != nil {
 			return httpStatusErrorf(http.StatusUnprocessableEntity, "failed to render note to html: %v", err)
 		}
 
 		return render(w, r, data[getSearchData]{
 			Title: title,
-			Data:  getSearchData{Results: results, Query: query},
+			Data:  getSearchData{Results: results, Matches: mapToSearchMatches(found), Query: query},
 		})
 	}
 }

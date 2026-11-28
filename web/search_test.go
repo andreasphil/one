@@ -250,3 +250,51 @@ func TestGetSearchShowsInvalidQuery(t *testing.T) {
 		}
 	}
 }
+
+func TestGetSearchPassesMatchesToTheClient(t *testing.T) {
+	type testcase struct {
+		name     string
+		query    string
+		expected string
+	}
+
+	testcases := []testcase{
+		{
+			name:     "words and tags",
+			query:    "eggs+%23shopping",
+			expected: `{"groceries":[{"kind":"text","value":"eggs","caseSensitive":false},{"kind":"tag","value":"shopping","caseSensitive":true}]}`,
+		},
+		{
+			name:     "case-sensitive words",
+			query:    "Buy",
+			expected: `{"groceries":[{"kind":"text","value":"Buy","caseSensitive":true}]}`,
+		},
+		{
+			name:     "without negated terms",
+			query:    "eggs+-books",
+			expected: `{"groceries":[{"kind":"text","value":"eggs","caseSensitive":false}]}`,
+		},
+		{
+			name:     "without duplicates",
+			query:    "eggs+eggs",
+			expected: `{"groceries":[{"kind":"text","value":"eggs","caseSensitive":false}]}`,
+		},
+		{
+			name:     "without properties",
+			query:    "eggs+has%3Atag",
+			expected: `{"groceries":[{"kind":"text","value":"eggs","caseSensitive":false}]}`,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			router, _ := newTestRouter(t, searchTaggedNotes)
+
+			rec := get(t, router, "/search/?query="+tc.query)
+
+			assertContainsAll(t, rec.Body.String(),
+				`<script type="application/json" id="clientState.SearchMatches">`+tc.expected+`</script>`,
+			)
+		})
+	}
+}

@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"html/template"
+	"slices"
 	"time"
 
 	"github.com/andreasphil/one/lib/note"
@@ -129,4 +130,26 @@ func mapToSearchResults(r []search.Result[note.Note], renderer markdownRenderer)
 	}
 
 	return m, nil
+}
+
+func mapToSearchMatches(r []search.Result[note.Note]) map[string][]search.Match {
+	m := make(map[string][]search.Match, len(r))
+
+	for _, i := range r {
+		m[i.Item.Slug()] = uniqueMatches(i.Matches)
+	}
+
+	return m
+}
+
+func uniqueMatches(matches []search.Match) []search.Match {
+	unique := make([]search.Match, 0, len(matches))
+
+	for _, match := range matches {
+		if !slices.Contains(unique, match) {
+			unique = append(unique, match)
+		}
+	}
+
+	return unique
 }

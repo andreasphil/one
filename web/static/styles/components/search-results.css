@@ -34,6 +34,15 @@
   }
 }
 
+::highlight(search-match) {
+  --search-match-c: oklch(92% 0.15 83);
+  --search-match-bg: light-dark(var(--search-match-c), alpha(from var(--search-match-c) / 20%));
+  --search-match-fg: light-dark(var(--c-fg), var(--search-match-c));
+
+  background: var(--search-match-bg);
+  color: var(--search-match-fg);
+}
+
 :is(html, main):has(.search-results) {
   scroll-behavior: smooth;
 }

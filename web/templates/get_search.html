@@ -43,6 +43,8 @@
           <p>No search results.</p>
         </div>
       </div>
+
+      <script type="application/json" id="clientState.SearchMatches">{{ .Data.Matches }}</script>
     {{ else }}
       <h2 class="caps font-size-small color-primary font-weight-medium">Recent searches</h2>
       <x-recentsearches></x-recentsearches>

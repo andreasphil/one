@@ -1,4 +1,5 @@
 import { RecentSearches } from "../components/recentSearches.js";
+import { init as initHighlightSearchMatches } from "../features/highlightSearchMatches.js";
 import { BaseElement } from "../lib/baseElement.js";
 import { useListNavigation } from "../lib/listNavigation.js";
 import { getSavedSearch } from "../state/savedSearch.js";
@@ -19,6 +20,8 @@ export class SearchView extends BaseElement {
     this.querySelector(RecentSearches.tag)?.addEventListener("remove", this, { signal });
 
     this.#sync({ searches: this.#store.searches() });
+
+    initHighlightSearchMatches();
   }
 
   /** @param {Event} event */
