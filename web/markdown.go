@@ -29,6 +29,7 @@ func newMarkdownRenderer(resolveNote func(target string) (string, bool)) markdow
 			markdown.CalloutParser,
 			markdown.TagParser,
 			markdown.WikiLinkParser,
+			markdown.NewAttachmentParser("/attachments/"),
 		))
 
 	r := html.New(html.WithExtensions(
@@ -38,6 +39,7 @@ func newMarkdownRenderer(resolveNote func(target string) (string, bool)) markdow
 		markdown.CalloutHTMLRenderer,
 		markdown.NewTagHTMLRenderer("/tags/"),
 		markdown.NewWikiLinkHTMLRenderer("/notes/", resolveNote),
+		markdown.MediaHTMLRenderer,
 	))
 
 	return markdownRenderer{parser: p, renderer: r}

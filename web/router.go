@@ -3,6 +3,7 @@ package web
 import (
 	"embed"
 	"io"
+	"io/fs"
 	"net/http"
 
 	"github.com/andreasphil/one/lib/note"
@@ -18,8 +19,9 @@ type NotesProvider interface {
 
 // RouterArgs configures the router.
 type RouterArgs struct {
-	Notes  NotesProvider
-	Errors io.Writer
+	Notes       NotesProvider
+	Attachments fs.FS
+	Errors      io.Writer
 }
 
 // NewRouter creates a handler with the routes, templates and static files of
@@ -44,6 +46,10 @@ func NewRouter(args RouterArgs) http.Handler {
 	router.HandleFunc("GET /tags/{tag}/{$}", handle(errw, getTag(args.Notes, markdownRenderer)))
 
 	router.Handle("/static/", http.FileServerFS(staticFS))
+
+	if args.Attachments != nil {
+		router.HandleFunc("GET /attachments/{path...}", handle(errw, getAttachment(args.Attachments)))
+	}
 
 	return router
 }

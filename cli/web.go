@@ -4,9 +4,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 
 	"github.com/andreasphil/one/util"
 	"github.com/andreasphil/one/web"
@@ -26,9 +28,13 @@ func serve(args webArgs, _ io.Writer, stderr io.Writer) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
+	attachments, closeAttachments := openAttachments(args.input, stderr)
+	defer closeAttachments()
+
 	router := web.NewRouter(web.RouterArgs{
-		Notes:  provider,
-		Errors: stderr,
+		Notes:       provider,
+		Attachments: attachments,
+		Errors:      stderr,
 	})
 
 	server := &http.Server{
@@ -57,4 +63,18 @@ func serve(args webArgs, _ io.Writer, stderr io.Writer) error {
 	util.Infof(stderr, "bye :)")
 
 	return nil
+}
+
+func openAttachments(input string, logw io.Writer) (fs.FS, func()) {
+	dir := filepath.Join(filepath.Dir(input), "attachments")
+
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		util.Debugf(logw, "not serving attachments from %v: %v", dir, err)
+		return nil, func() {}
+	}
+
+	util.Infof(logw, "serving attachments from %v", dir)
+
+	return root.FS(), func() { root.Close() }
 }

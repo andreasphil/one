@@ -7,6 +7,7 @@
 @import "./components/callout.css" layer(components);
 @import "./components/code-block.css" layer(components);
 @import "./components/copy-button.css" layer(components);
+@import "./components/media.css" layer(components);
 @import "./components/recent-searches.css" layer(components);
 @import "./components/search-results.css" layer(components);
 @import "./components/sticky-title.css" layer(components);

@@ -1,0 +1,19 @@
+.prose :is(img, video) {
+  border-radius: var(--border-radius);
+  height: auto;
+  max-width: 100%;
+}
+
+.prose img {
+  outline: var(--border-width) solid var(--glass-border-surface);
+  outline-offset: calc(-1 * var(--border-width));
+}
+
+.prose video {
+  display: block;
+}
+
+.prose audio {
+  display: block;
+  width: 100%;
+}
