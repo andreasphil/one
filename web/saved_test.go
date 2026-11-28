@@ -136,6 +136,15 @@ func TestSavedMarksCurrentPageInSidebar(t *testing.T) {
 	}
 }
 
+func TestSavedSearchIsRecognizedDespiteSurroundingSpaces(t *testing.T) {
+	router, _ := newSavedTestRouter(t, config.Saved{Kind: config.KindSearch, Value: "milk"})
+
+	body := get(t, router, "/search/?query=milk%20").Body.String()
+
+	assertContainsAll(t, mainOf(t, body), `aria-pressed="true"`, `name="value" value="milk"`)
+	assertContainsAll(t, navOf(t, body), `title="milk"`+"\n"+`              aria-current="page"`)
+}
+
 func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
 	router, store := newSavedTestRouter(t)
 

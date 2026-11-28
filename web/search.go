@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
@@ -44,7 +45,7 @@ func getSearch(provider NotesProvider, store ConfigStore, renderer markdownRende
 
 		return render(w, r, data[getSearchData]{
 			Title:    title,
-			Saveable: config.Saved{Kind: config.KindSearch, Value: query},
+			Saveable: config.Saved{Kind: config.KindSearch, Value: strings.TrimSpace(query)},
 			Data:     getSearchData{Results: results, Matches: mapToSearchMatches(found), Query: query},
 		})
 	}
