@@ -52,9 +52,22 @@ func newRootNote(title string) Note {
 	return n
 }
 
-func isFence(line string) bool {
-	rest, found := strings.CutPrefix(line, "```")
-	return found && !strings.HasPrefix(rest, "`")
+func countBackticks(line string) int {
+	return len(line) - len(strings.TrimLeft(line, "`"))
+}
+
+func openingFenceLen(line string) int {
+	n := countBackticks(line)
+	if n < 3 || strings.Contains(line[n:], "`") {
+		return 0
+	}
+
+	return n
+}
+
+func isClosingFence(line string, openingLen int) bool {
+	n := countBackticks(line)
+	return n >= openingLen && strings.TrimSpace(line[n:]) == ""
 }
 
 // Parse parses an input into a structured list of notes. The input value
@@ -75,11 +88,12 @@ func isFence(line string) bool {
 //     numbers, and underscores (word characters)
 //   - notes can link to other notes with a wiki link, i.e. a target in double
 //     square brackets. Links belong to the note (or child note) they appear in.
-//   - for code blocks, only fenced code blocks are supported. A fence is
-//     exactly 3 backticks at the beginning of a line, optionally followed by an
-//     info string, which is ignored. Lines starting with 4 or more backticks
-//     are not fences, so they can be used for nesting inside a block. Tilde
-//     fences and code blocks by indentation are not supported.
+//   - for code blocks, only fenced code blocks are supported. A fence is 3 or
+//     more backticks at the beginning of a line, optionally followed by an
+//     info string, which is ignored. The block is closed by a line with at
+//     least as many backticks and nothing else, so blocks can be nested by
+//     using longer fences on the outside. Tilde fences and code blocks by
+//     indentation are not supported.
 //
 // Parse stores everything on Note that needs parsing context to decide (e.g.
 // line position, fence state, the parent note). Methods on Note only derive
@@ -90,12 +104,12 @@ func Parse(input io.Reader) ([]Note, error) {
 	var root *Note
 	var current *Note
 
-	var inFencedBlock bool = false
+	fenceLen := 0
 
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		shouldParse := !inFencedBlock
+		shouldParse := fenceLen == 0
 
 		if shouldParse {
 			// Level 1 heading = new note
@@ -143,12 +157,13 @@ func Parse(input io.Reader) ([]Note, error) {
 			}
 		}
 
-		if isFence(line) {
-			inFencedBlock = !inFencedBlock
-
-			if inFencedBlock {
+		if fenceLen == 0 {
+			fenceLen = openingFenceLen(line)
+			if fenceLen > 0 {
 				current.HasSnippet = true
 			}
+		} else if isClosingFence(line, fenceLen) {
+			fenceLen = 0
 		}
 
 		// Plain text note value
@@ -159,7 +174,7 @@ func Parse(input io.Reader) ([]Note, error) {
 		return nil, err
 	}
 
-	if inFencedBlock {
+	if fenceLen > 0 {
 		return nil, ErrUnclosedFence
 	}
 

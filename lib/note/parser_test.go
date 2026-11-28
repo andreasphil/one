@@ -188,12 +188,53 @@ func TestParseSplitsNotesOnHeadings(t *testing.T) {
 			},
 		},
 		{
-			name:  "more than 3 backticks do not toggle a block",
-			input: "# Note 1\n\n````\n\n# Note 2\n",
+			name:  "fenced code block with more than 3 backticks",
+			input: "# Note 1\n\n````\n# Not a new note\n````\n\n# Note 2\n",
+			expected: []note.Note{
+				{
+					Title:      "Note 1",
+					Raw:        "# Note 1\n\n````\n# Not a new note\n````\n\n",
+					HasSnippet: true,
+				},
+				{
+					Title: "Note 2",
+					Raw:   "# Note 2\n",
+				},
+			},
+		},
+		{
+			name:  "fence closed by a longer fence",
+			input: "# Note 1\n\n```\n# Not a new note\n`````\n\n# Note 2\n",
+			expected: []note.Note{
+				{
+					Title:      "Note 1",
+					Raw:        "# Note 1\n\n```\n# Not a new note\n`````\n\n",
+					HasSnippet: true,
+				},
+				{
+					Title: "Note 2",
+					Raw:   "# Note 2\n",
+				},
+			},
+		},
+		{
+			name:  "fence with info string does not close a block",
+			input: "# Note 1\n\n```\n```js\n# Not a new note\n```\n",
+			expected: []note.Note{
+				{
+					Title:      "Note 1",
+					Raw:        "# Note 1\n\n```\n```js\n# Not a new note\n```\n",
+					HasSnippet: true,
+				},
+			},
+		},
+		{
+			name:  "backticks in info string do not open a block",
+			input: "# Note 1\n\n```a`b\n\n# Note 2\n",
 			expected: []note.Note{
 				{
 					Title: "Note 1",
-					Raw:   "# Note 1\n\n````\n\n",
+					Raw:   "# Note 1\n\n```a`b\n\n",
 				},
 				{
 					Title: "Note 2",
@@ -364,6 +405,11 @@ func TestParseErrors(t *testing.T) {
 		{
 			name:    "unclosed fenced code block",
 			input:   "# Note 1\n\n```\ncode block",
+			wantErr: note.ErrUnclosedFence,
+		},
+		{
+			name:    "fenced code block closed by a shorter fence",
+			input:   "# Note 1\n\n````\ncode block\n```\n",
 			wantErr: note.ErrUnclosedFence,
 		},
 		{
@@ -768,6 +814,7 @@ func FuzzParse(f *testing.F) {
 		"# Note 1\n\n````\n```\n# Not a new note\n```\n````\n",
 		"# Note 1\n\n```js\n## Not a child note\n```\n",
 		"# Note 1\n\n```\ncode block",
+		"# Note 1\n\n`````md\n````\n```\n# Not a new note\n```\n````\n`````\n",
 		"test\n\n# Note 1",
 		"# 32.01.2026\n\nLine 1\n",
 		"# Note 1\n\nSee [[Reading list]] and [[01.02.2026]].\n",
