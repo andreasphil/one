@@ -6,7 +6,9 @@ import (
 	"html/template"
 	"strings"
 
+	chromahtml "github.com/alecthomas/chroma/v3/formatters/html"
 	"github.com/andreasphil/one/lib/markdown"
+	highlighting "github.com/yuin/goldmark-highlighting/v3"
 	"github.com/yuin/goldmark/v2/ast"
 	"github.com/yuin/goldmark/v2/extension"
 	"github.com/yuin/goldmark/v2/parser"
@@ -25,6 +27,7 @@ func newMarkdownRenderer(resolveNote func(target string) (string, bool)) markdow
 			extension.GFMParser,
 			extension.TypographerParser,
 			extension.DefinitionListParser,
+			highlighting.NewParser(),
 
 			markdown.CalloutParser,
 			markdown.TagParser,
@@ -37,6 +40,7 @@ func newMarkdownRenderer(resolveNote func(target string) (string, bool)) markdow
 		html.WithExtensions(
 			extension.GFMHTMLRenderer,
 			extension.DefinitionListHTMLRenderer,
+			highlighting.NewHTMLRenderer(highlighting.WithFormatterOptions(chromahtml.WithClasses(true))),
 
 			markdown.CalloutHTMLRenderer,
 			markdown.NewTagHTMLRenderer("/tags/"),

@@ -1,0 +1,67 @@
+[data-syntax-theme="github"] {
+  --syntax-comment: light-dark(#6e7781, #8b949e);
+  --syntax-keyword: light-dark(#cf222e, #ff7b72);
+  --syntax-string: light-dark(#0a3069, #a5d6ff);
+  --syntax-constant: light-dark(#0550ae, #79c0ff);
+  --syntax-function: light-dark(#8250df, #d2a8ff);
+  --syntax-type: light-dark(#8250df, #d2a8ff);
+  --syntax-variable: light-dark(#953800, #ffa657);
+  --syntax-property: light-dark(#0550ae, #79c0ff);
+  --syntax-tag: light-dark(#116329, #7ee787);
+  --syntax-inserted: light-dark(#116329, #7ee787);
+  --syntax-deleted: light-dark(#cf222e, #ff7b72);
+}
+
+@scope (.chroma) {
+  :is(.c, .ch, .cm, .c1, .cs, .gp) {
+    color: var(--syntax-comment);
+  }
+
+  :is(.k, .kd, .kn, .kp, .kr, .ow, .cp, .cpf, .gh, .gu) {
+    color: var(--syntax-keyword);
+  }
+
+  :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .sx, .sr, .s1) {
+    color: var(--syntax-string);
+  }
+
+  :is(.kc, .no, .ni, .ss, .m, .mb, .mf, .mh, .mi, .il, .mo, .l, .ld) {
+    color: var(--syntax-constant);
+  }
+
+  :is(.nf, .fm, .nd) {
+    color: var(--syntax-function);
+  }
+
+  :is(.kt, .nb, .bp, .nc, .ne, .nn) {
+    color: var(--syntax-type);
+  }
+
+  :is(.nv, .vc, .vg, .vi, .vm, .si) {
+    color: var(--syntax-variable);
+  }
+
+  :is(.na, .py) {
+    color: var(--syntax-property);
+  }
+
+  .nt {
+    color: var(--syntax-tag);
+  }
+
+  .gi {
+    color: var(--syntax-inserted);
+  }
+
+  :is(.gd, .err, .gr) {
+    color: var(--syntax-deleted);
+  }
+
+  .ge {
+    font-style: italic;
+  }
+
+  .gs {
+    font-weight: var(--font-weight-bold);
+  }
+}

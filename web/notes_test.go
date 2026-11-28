@@ -302,6 +302,24 @@ func TestGetNoteWithoutContentShowsFallback(t *testing.T) {
 	assertContainsAll(t, rec.Body.String(), "This note has no text.")
 }
 
+func TestGetNoteHighlightsCodeBlocks(t *testing.T) {
+	router, notes := newTestRouter(t, "# Code\n\n```go\nfunc main() {}\n```\n")
+	slug := notes[0].Slug()
+
+	rec := get(t, router, "/notes/"+slug+"/")
+
+	assertContainsAll(t, rec.Body.String(), `<pre class="chroma">`, `<span class="kd">func</span>`, `<span class="nf">main</span>`)
+}
+
+func TestGetNoteLeavesCodeBlocksWithoutLanguageUnhighlighted(t *testing.T) {
+	router, notes := newTestRouter(t, "# Code\n\n```\nfunc main() {}\n```\n")
+	slug := notes[0].Slug()
+
+	rec := get(t, router, "/notes/"+slug+"/")
+
+	assertContainsAll(t, rec.Body.String(), "<pre><code>func main() {}")
+}
+
 func TestGetNoteWithoutTagsShowsFallback(t *testing.T) {
 	router, notes := newTestRouter(t, "# Untagged Note\n\nSome content.\n")
 	slug := notes[0].Slug()

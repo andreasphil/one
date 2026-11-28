@@ -2,7 +2,6 @@
 
 @import "/static/common/design-system/design-system.css" layer(base);
 @import "/static/common/design-system/design-system-utils.css" layer(utils);
-@import "/static/common/microlighter/dist/themes/github.css" layer(base);
 
 @import "./components/callout.css" layer(components);
 @import "./components/code-block.css" layer(components);
@@ -12,6 +11,7 @@
 @import "./components/save-button.css" layer(components);
 @import "./components/search-results.css" layer(components);
 @import "./components/sticky-title.css" layer(components);
+@import "./components/syntax.css" layer(components);
 @import "./components/tag.css" layer(components);
 @import "./components/wikilink.css" layer(components);
 @import "./shared/layout.css" layer(components);

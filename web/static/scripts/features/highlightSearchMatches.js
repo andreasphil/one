@@ -65,9 +65,12 @@ function* tagRanges(root, terms) {
   for (const tag of root.querySelectorAll("a.tag")) {
     if (!values.has(tag.textContent ?? "")) continue;
 
-    const range = new Range();
-    range.selectNodeContents(tag);
-    yield range;
+    yield new StaticRange({
+      startContainer: tag,
+      startOffset: 0,
+      endContainer: tag,
+      endOffset: tag.childNodes.length,
+    });
   }
 }
 
@@ -117,10 +120,12 @@ function createRange(nodes, start, end) {
   const first = nodes.findLast((n) => n.start <= start) ?? nodes[0];
   const last = nodes.findLast((n) => n.start < end) ?? first;
 
-  const range = new Range();
-  range.setStart(first.node, clampOffset(first, start));
-  range.setEnd(last.node, clampOffset(last, end));
-  return range;
+  return new StaticRange({
+    startContainer: first.node,
+    startOffset: clampOffset(first, start),
+    endContainer: last.node,
+    endOffset: clampOffset(last, end),
+  });
 }
 
 /**
