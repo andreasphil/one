@@ -38,8 +38,9 @@
       border-left-width: var(--border-width);
       border-top-width: 0px;
       height: 100dvh;
+      margin-right: -0.75rem;
       overflow: auto;
-      padding-left: 2rem;
+      padding-inline: 2rem 0.75rem;
       position: sticky;
       top: 0;
       width: 16rem;
