@@ -1,6 +1,18 @@
 package search
 
-type Match struct{}
+type MatchKind string
+
+const (
+	MatchText MatchKind = "text"
+	MatchTag  MatchKind = "tag"
+)
+
+// Should mirror SearchMatch in web/static/scripts/lib/types.ts.
+type Match struct {
+	Kind          MatchKind `json:"kind"`
+	Value         string    `json:"value"`
+	CaseSensitive bool      `json:"caseSensitive"`
+}
 
 type Filter[T any] func(T) (bool, []Match)
 

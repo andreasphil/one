@@ -387,3 +387,51 @@ func TestFilterHasSnippet(t *testing.T) {
 		t.Errorf("mismatch (-want +got):\n%s", diff)
 	}
 }
+
+func TestFilterExactPhraseReturnsThePhraseAsMatch(t *testing.T) {
+	notes := parseNotes(t, searchFixture)
+
+	_, got := note.FilterExactPhrase("milk", false)(notes[0])
+
+	want := []search.Match{{Kind: search.MatchText, Value: "milk", CaseSensitive: false}}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("FilterExactPhrase(%q, false) matches mismatch (-want +got):\n%s", "milk", diff)
+	}
+}
+
+func TestFilterExactPhraseReturnsNoMatchForAnEmptyPhrase(t *testing.T) {
+	notes := parseNotes(t, searchFixture)
+
+	ok, got := note.FilterExactPhrase("", false)(notes[0])
+
+	if !ok || len(got) != 0 {
+		t.Errorf("FilterExactPhrase(\"\", false) = %v, %v, want true and no matches", ok, got)
+	}
+}
+
+func TestFilterExactPhraseReturnsNoMatchWhenNotFound(t *testing.T) {
+	notes := parseNotes(t, searchFixture)
+
+	ok, got := note.FilterExactPhrase("nonexistent", false)(notes[0])
+
+	if ok || len(got) != 0 {
+		t.Errorf("FilterExactPhrase(%q, false) = %v, %v, want false and no matches", "nonexistent", ok, got)
+	}
+}
+
+func TestFilterHasTagReturnsTheTagAsMatch(t *testing.T) {
+	_, got := note.FilterHasTag(note.NewTag("shopping"))(tagged("Groceries", "shopping"))
+
+	want := []search.Match{{Kind: search.MatchTag, Value: "shopping", CaseSensitive: true}}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("FilterHasTag(shopping) matches mismatch (-want +got):\n%s", diff)
+	}
+}
+
+func TestFilterHasTagReturnsNoMatchWhenNotTagged(t *testing.T) {
+	ok, got := note.FilterHasTag(note.NewTag("shopping"))(tagged("Groceries"))
+
+	if ok || len(got) != 0 {
+		t.Errorf("FilterHasTag(shopping) = %v, %v, want false and no matches", ok, got)
+	}
+}

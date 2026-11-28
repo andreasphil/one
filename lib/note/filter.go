@@ -8,7 +8,11 @@ import (
 
 func FilterHasTag(tag Tag) search.Filter[Note] {
 	return func(n Note) (bool, []search.Match) {
-		return n.Tags.Has(tag), nil
+		if !n.Tags.Has(tag) {
+			return false, nil
+		}
+
+		return true, []search.Match{{Kind: search.MatchTag, Value: tag.Name(), CaseSensitive: true}}
 	}
 }
 
@@ -35,16 +39,21 @@ func FilterExactPhrase(phrase string, caseSensitive bool) search.Filter[Note] {
 		phrase = strings.ToLower(phrase)
 	}
 
+	var matches []search.Match
+	if phrase != "" {
+		matches = []search.Match{{Kind: search.MatchText, Value: phrase, CaseSensitive: caseSensitive}}
+	}
+
 	return func(n Note) (bool, []search.Match) {
 		noteRaw := n.Raw
 		if !caseSensitive {
 			noteRaw = strings.ToLower(noteRaw)
 		}
 
-		if strings.Contains(noteRaw, phrase) {
-			return true, nil
+		if !strings.Contains(noteRaw, phrase) {
+			return false, nil
 		}
 
-		return false, nil
+		return true, matches
 	}
 }
