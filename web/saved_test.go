@@ -270,6 +270,15 @@ func TestNoteShowsSavedLabelWhenSaved(t *testing.T) {
 	assertContainsAll(t, main, `aria-pressed="true"`, "Saved\n")
 }
 
+func TestSaveButtonHasKeyboardShortcut(t *testing.T) {
+	router, _ := newSavedTestRouter(t)
+
+	for _, path := range []string{"/notes/reading-list/", "/tags/books/", "/search/?query=milk"} {
+		main := mainOf(t, get(t, router, path).Body.String())
+		assertContainsAll(t, main, `data-focuskey="s"`)
+	}
+}
+
 func TestSearchWithoutQueryHasNoSaveButton(t *testing.T) {
 	router, _ := newSavedTestRouter(t)
 
