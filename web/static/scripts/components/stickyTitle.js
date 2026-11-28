@@ -1,14 +1,10 @@
+import { BaseElement } from "../lib/baseElement.js";
 import { debounce } from "../lib/debounce.js";
 
-export class StickyTitle extends HTMLElement {
+export class StickyTitle extends BaseElement {
   static tag = "x-stickytitle";
 
-  static define(tag = this.tag) {
-    this.tag = tag;
-    customElements.define(tag, this);
-  }
-
-  #pill;
+  #pill = document.createElement("div");
 
   /** @type {Element | null} */
   #current = null;
@@ -22,19 +18,8 @@ export class StickyTitle extends HTMLElement {
 
   // Lifecycle ----------------------------------------------
 
-  #disconnect = new AbortController();
-
-  constructor() {
-    super();
-
-    this.#pill = document.createElement("div");
-    this.#pill.classList.add("pill", "glass");
-    this.#pill.setAttribute("aria-hidden", "true");
-  }
-
-  connectedCallback() {
-    this.#disconnect = new AbortController();
-    const { signal } = this.#disconnect;
+  connected() {
+    const { signal } = this;
 
     this.append(this.#pill);
 
@@ -44,13 +29,31 @@ export class StickyTitle extends HTMLElement {
     this.#update();
   }
 
-  disconnectedCallback() {
-    this.#disconnect.abort();
+  disconnected() {
     this.#scheduleUpdate.cancel();
   }
 
-  handleEvent() {
-    this.#scheduleUpdate();
+  /** @param {Event} event */
+  handleEvent(event) {
+    switch (event.type) {
+      case "scroll":
+      case "resize":
+        this.#scheduleUpdate();
+        break;
+    }
+  }
+
+  render() {
+    this.#pill.classList.add("pill", "glass");
+    this.#pill.setAttribute("aria-hidden", "true");
+  }
+
+  /** @param {{ title?: string | null }} state `title: null` hides the pill. */
+  #sync(state) {
+    if (state.title !== undefined) {
+      this.classList.toggle("active", state.title !== null);
+      if (state.title !== null) this.#pill.textContent = state.title;
+    }
   }
 
   // Internal -----------------------------------------------
@@ -82,10 +85,8 @@ export class StickyTitle extends HTMLElement {
     if (next === this.#current) return;
 
     this.#current = next;
-    this.classList.toggle("active", !!next);
-
-    if (next) {
-      this.#pill.textContent = next.querySelector(":scope > header a")?.textContent?.trim() ?? "";
-    }
+    this.#sync({
+      title: next ? (next.querySelector(":scope > header a")?.textContent?.trim() ?? "") : null,
+    });
   }
 }

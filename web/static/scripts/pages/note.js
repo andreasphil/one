@@ -1,3 +1,4 @@
+import { BaseElement } from "../lib/baseElement.js";
 import { useCommands } from "../lib/commands.js";
 import { isEditable, matchShortcut } from "../lib/keyboard.js";
 import { useListNavigation } from "../lib/listNavigation.js";
@@ -5,17 +6,8 @@ import { getIcons } from "../state/icons.js";
 
 const maximizedKey = "maximize_note";
 
-export class NoteView extends HTMLElement {
+export class NoteView extends BaseElement {
   static tag = "x-noteview";
-
-  static define(tag = this.tag) {
-    this.tag = tag;
-    customElements.define(tag, this);
-  }
-
-  static get observedAttributes() {
-    return [];
-  }
 
   get maximized() {
     return this.hasAttribute("maximized");
@@ -34,27 +26,19 @@ export class NoteView extends HTMLElement {
 
   // Lifecycle ----------------------------------------------
 
-  #disconnect = new AbortController();
-
-  #removeCommands = () => {};
-
-  constructor() {
-    super();
-  }
-
-  connectedCallback() {
-    this.#disconnect = new AbortController();
+  connected() {
+    const { signal } = this;
 
     this.maximized = localStorage.getItem(maximizedKey) === "true";
 
-    useListNavigation("#note :is(h2, h3, h4, h5, h6)[id]");
+    useListNavigation("#note :is(h2, h3, h4, h5, h6)[id]", { signal });
 
-    document.addEventListener("keydown", this, { signal: this.#disconnect.signal });
+    document.addEventListener("keydown", this, { signal });
 
     const { getElement: icon } = getIcons();
     const { register } = useCommands();
 
-    this.#removeCommands = register({
+    const removeCommands = register({
       id: "note:fullscreen",
       name: "Toggle fullscreen",
       groupName: "Note",
@@ -62,16 +46,17 @@ export class NoteView extends HTMLElement {
       icon: icon("Maximize2"),
       action: () => this.toggleMaximized(),
     });
-  }
 
-  disconnectedCallback() {
-    this.#disconnect.abort();
-    this.#removeCommands();
+    signal.addEventListener("abort", removeCommands);
   }
 
   /** @param {Event} event */
   handleEvent(event) {
-    if (event instanceof KeyboardEvent) this.#handleKeydown(event);
+    switch (event.type) {
+      case "keydown":
+        this.#handleKeydown(/** @type {KeyboardEvent} */ (event));
+        break;
+    }
   }
 
   // Internal -----------------------------------------------

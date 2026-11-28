@@ -60,36 +60,41 @@ function select(item) {
  * as the selection.
  *
  * @param {string} selector Matches the navigable items. Each needs an id.
- * @param {{ activate?: string }} [options] If set, Enter clicks the link matching this selector
- * inside the current item.
+ * @param {{ activate?: string, signal?: AbortSignal }} [options] `activate`: if set, Enter clicks
+ * the link matching this selector inside the current item. `signal`: removes the listener when
+ * aborted.
  */
-export function useListNavigation(selector, { activate } = {}) {
-  document.addEventListener("keydown", (e) => {
-    if (isEditable(e.target)) return;
+export function useListNavigation(selector, { activate, signal } = {}) {
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (isEditable(e.target)) return;
 
-    const items = [...document.querySelectorAll(selector)];
-    if (!items.length) return;
+      const items = [...document.querySelectorAll(selector)];
+      if (!items.length) return;
 
-    if (matchShortcut({ key: "j" }, e)) {
-      e.preventDefault();
-      select(getRelative(selector, 1));
-    } else if (matchShortcut({ key: "k" }, e)) {
-      e.preventDefault();
-      select(getRelative(selector, -1));
-    } else if (matchShortcut({ key: "J", shiftKey: true }, e)) {
-      e.preventDefault();
-      select(items.at(-1));
-    } else if (matchShortcut({ key: "K", shiftKey: true }, e)) {
-      e.preventDefault();
-      select(items[0]);
-    } else if (matchShortcut({ key: "Enter" }, e) && activate) {
-      if (e.target instanceof HTMLElement && e.target.matches("a, button")) return;
+      if (matchShortcut({ key: "j" }, e)) {
+        e.preventDefault();
+        select(getRelative(selector, 1));
+      } else if (matchShortcut({ key: "k" }, e)) {
+        e.preventDefault();
+        select(getRelative(selector, -1));
+      } else if (matchShortcut({ key: "J", shiftKey: true }, e)) {
+        e.preventDefault();
+        select(items.at(-1));
+      } else if (matchShortcut({ key: "K", shiftKey: true }, e)) {
+        e.preventDefault();
+        select(items[0]);
+      } else if (matchShortcut({ key: "Enter" }, e) && activate) {
+        if (e.target instanceof HTMLElement && e.target.matches("a, button")) return;
 
-      const link = getCurrent(selector)?.querySelector(activate);
-      if (!(link instanceof HTMLAnchorElement)) return;
+        const link = getCurrent(selector)?.querySelector(activate);
+        if (!(link instanceof HTMLAnchorElement)) return;
 
-      e.preventDefault();
-      link.click();
-    }
-  });
+        e.preventDefault();
+        link.click();
+      }
+    },
+    { signal },
+  );
 }

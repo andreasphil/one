@@ -1,3 +1,4 @@
+import { BaseElement } from "../lib/baseElement.js";
 import { getIcons } from "../state/icons.js";
 
 /** @param {string | null} value */
@@ -5,17 +6,24 @@ function plainTextItem(value) {
   return new ClipboardItem({ "text/plain": new Blob([value ?? ""], { type: "text/plain" }) });
 }
 
-export class CopyButton extends HTMLElement {
+/**
+ * @typedef {object} CopyButtonState
+ * @property {string | null} [label]
+ * @property {string} [copiedMessage]
+ * @property {boolean} [iconOnly]
+ * @property {string | null} [variant]
+ * @property {string | null} [size]
+ * @property {boolean} [didCopy]
+ */
+
+export class CopyButton extends BaseElement {
   static tag = "x-copybutton";
 
-  static define(tag = this.tag) {
-    this.tag = tag;
-    customElements.define(tag, this);
-  }
+  #element = document.createElement("button");
 
-  #element;
+  #labelText = document.createElement("span");
 
-  #didCopy = false;
+  #copiedText = document.createElement("span");
 
   get label() {
     return this.getAttribute("label");
@@ -53,14 +61,37 @@ export class CopyButton extends HTMLElement {
 
   // Lifecycle ----------------------------------------------
 
-  #disconnect = new AbortController();
+  connected() {
+    this.append(this.#element);
 
-  constructor() {
-    super();
+    this.#element.addEventListener("click", this, { signal: this.signal });
 
+    if (this.valueFrom && this.value !== null) {
+      console.warn("value and valuefrom are both set, valuefrom takes precedence", this);
+    }
+
+    this.#sync({
+      label: this.label,
+      copiedMessage: this.copiedMessage,
+      iconOnly: this.iconOnly,
+      variant: this.variant,
+      size: this.size,
+      didCopy: false,
+    });
+  }
+
+  /** @param {Event} event */
+  handleEvent(event) {
+    switch (event.type) {
+      case "click":
+        this.#handleClick();
+        break;
+    }
+  }
+
+  render() {
     const { getElement: icon } = getIcons();
 
-    this.#element = document.createElement("button");
     this.#element.setAttribute("type", "button");
 
     const slot = document.createElement("span");
@@ -69,36 +100,48 @@ export class CopyButton extends HTMLElement {
 
     const label = document.createElement("span");
     label.classList.add("label");
-    label.append(icon("Copy"));
-    label.append(document.createElement("span"));
+    label.append(icon("Copy"), this.#labelText);
     slot.append(label);
 
     const copied = document.createElement("span");
     copied.classList.add("copied-message");
-    copied.append(icon("Check"));
-    copied.append(document.createElement("span"));
+    copied.append(icon("Check"), this.#copiedText);
     slot.append(copied);
   }
 
-  connectedCallback() {
-    this.#disconnect = new AbortController();
-
-    this.append(this.#element);
-
-    this.#element.addEventListener("click", this, { signal: this.#disconnect.signal });
-
-    if (this.valueFrom && this.value !== null) {
-      console.warn("value and valuefrom are both set, valuefrom takes precedence", this);
+  /** @param {CopyButtonState} state */
+  #sync(state) {
+    if (state.label !== undefined) {
+      this.#labelText.textContent = state.label;
     }
 
-    this.#render();
+    if (state.copiedMessage !== undefined) {
+      this.#copiedText.textContent = state.copiedMessage;
+    }
+
+    if (state.iconOnly !== undefined) {
+      this.#labelText.classList.toggle("visually-hidden", state.iconOnly);
+      this.#copiedText.classList.toggle("visually-hidden", state.iconOnly);
+    }
+
+    if (state.variant !== undefined) {
+      if (state.variant) this.#element.setAttribute("variant", state.variant);
+      else this.#element.removeAttribute("variant");
+    }
+
+    if (state.size !== undefined) {
+      if (state.size) this.#element.setAttribute("size", state.size);
+      else this.#element.removeAttribute("size");
+    }
+
+    if (state.didCopy !== undefined) {
+      this.classList.toggle("copied", state.didCopy);
+    }
   }
 
-  disconnectedCallback() {
-    this.#disconnect.abort();
-  }
+  // Internal -----------------------------------------------
 
-  async handleEvent() {
+  async #handleClick() {
     try {
       await navigator.clipboard.write([this.#clipboardItem()]);
       this.#showDidCopy();
@@ -108,39 +151,9 @@ export class CopyButton extends HTMLElement {
     }
   }
 
-  #render() {
-    const label = this.#element.querySelector(".label > span");
-    if (label) {
-      label.textContent = this.label;
-      if (this.iconOnly) label.classList.add("visually-hidden");
-    }
-
-    const copied = this.#element.querySelector(".copied-message > span");
-    if (copied) {
-      copied.textContent = this.copiedMessage;
-      if (this.iconOnly) copied.classList.add("visually-hidden");
-    }
-
-    this.#element.removeAttribute("variant");
-    if (this.variant) this.#element.setAttribute("variant", this.variant);
-
-    this.#element.removeAttribute("size");
-    if (this.size) this.#element.setAttribute("size", this.size);
-
-    this.classList.remove("copied");
-    if (this.#didCopy) this.classList.add("copied");
-  }
-
-  // Internal -----------------------------------------------
-
   #showDidCopy() {
-    this.#didCopy = true;
-    this.#render();
-
-    setTimeout(() => {
-      this.#didCopy = false;
-      this.#render();
-    }, 2000);
+    this.#sync({ didCopy: true });
+    setTimeout(() => this.#sync({ didCopy: false }), 2000);
   }
 
   #clipboardItem() {

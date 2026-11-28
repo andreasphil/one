@@ -1,24 +1,15 @@
+import { BaseElement } from "../lib/baseElement.js";
 import { useListNavigation } from "../lib/listNavigation.js";
 
-export class TagsView extends HTMLElement {
+export class TagsView extends BaseElement {
   static tag = "x-tagsview";
-
-  static define(tag = this.tag) {
-    this.tag = tag;
-    customElements.define(tag, this);
-  }
-
-  static get observedAttributes() {
-    return [];
-  }
 
   // Lifecycle ----------------------------------------------
 
-  constructor() {
-    super();
-  }
-
-  connectedCallback() {
-    useListNavigation(".search-results > li", { activate: ":scope > header a" });
+  connected() {
+    useListNavigation(".search-results > li", {
+      activate: ":scope > header a",
+      signal: this.signal,
+    });
   }
 }
