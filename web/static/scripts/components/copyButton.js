@@ -162,11 +162,16 @@ export class CopyButton extends BaseElement {
     const source = document.getElementById(this.valueFrom);
     if (!source) throw new Error(`element with id ${this.valueFrom} does not exist`);
     else if (source instanceof HTMLScriptElement) {
-      if (source.type !== "text/plain") {
-        throw new Error(`script ${this.valueFrom} is not of type text/plain`);
+      if (source.type !== "application/json") {
+        throw new Error(`script ${this.valueFrom} is not of type application/json`);
       }
 
-      return plainTextItem(source.textContent);
+      const value = JSON.parse(source.textContent);
+      if (typeof value !== "string") {
+        throw new Error(`script ${this.valueFrom} does not contain a JSON string`);
+      }
+
+      return plainTextItem(value);
     }
 
     return new ClipboardItem({
