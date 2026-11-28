@@ -1,16 +1,20 @@
-<h1 align="center">
-  One 🐋
-</h1>
+# One 🐋
 
-<p align="center">
-  <strong>Utilities for <a href="https://jeffhuang.com/productivity_text_file/">One Big Text File-style</a> note taking</strong>
-</p>
+**Utilities for [One Big Text File-style](https://jeffhuang.com/productivity_text_file/) note taking**
 
-- 🌿 All your notes live in a single, plain-text markdown file
+- 🌿 All your notes live in a single, plain-text Markdown file
 - 🍱 Automatic organization of daily and nested notes
 - 🌍 Browse your notes with a minimal, keyboard-friendly web UI
-- 🔖 Organize freely with `#tags`, `[[wiki links]]` and emoji icons
+- 🔖 Organize freely with `#tags`, `[[wiki links]]`, and emoji icons
 - ✨ CLI tools to list, sort, lint, and format your notes file
+
+## Installation
+
+```sh
+go install github.com/andreasphil/one@latest
+```
+
+Formatting notes requires [oxfmt](https://oxc.rs/docs/guide/usage/formatter) in your `PATH`.
 
 ## Usage
 
@@ -49,24 +53,23 @@ echo "this won't be touched by the parser"
 ```
 ````
 
-Run `one web --input <file>` to browse a notes file like this one in the browser, or `one --help` to see everything else `one` can do, such as sorting, linting, and formatting notes from the command line.
-
-> [!NOTE]
->
-> If you want to format notes, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) has to be in your `PATH`.
+Run `one web --input <file>` to browse a notes file like this one in the browser. Run `one --help` to see everything else `one` can do, such as sorting, linting, and formatting notes from the command line.
 
 ## Development
 
-One is written in [Go](https://go.dev), with some tooling (formatting) managed through [pnpm](https://pnpm.io). Tasks are run with [mise](https://mise.jdx.dev):
+Tools: [Go](https://go.dev) ∙ [pnpm](https://pnpm.io/) ∙ [mise](https://mise.jdx.dev)
 
 ```sh
-mise run dev    # Start the web server with hot reload
-mise run fmt    # Format Go code and templates
-mise run test   # Run tests
+mise run dev    # start the web server with hot reload
+mise run fmt    # format Go code and templates
+mise run test   # run tests
 ```
 
 ## Credits
 
-This app uses a number of open source packages listed in [go.mod](go.mod). Icons are from [Lucide](https://lucide.dev). It was inspired by Jeff Huang's [My productivity app is a never-ending .txt file](https://jeffhuang.com/productivity_text_file/) and Andrej Karpathy's [The Append-and-Review Note](https://karpathy.bearblog.dev/the-append-and-review-note/). The architecture of the web interface is loosely based on by [How I write HTTP services in Go after 13 years](https://grafana.com/blog/how-i-write-http-services-in-go-after-13-years/) and [Simple Lists](https://benhoyt.com/writings/simple-lists/).
+- Open source packages listed in [go.mod](./go.mod)
+- Icons by [Lucide](https://lucide.dev)
+- Inspired by Jeff Huang's [My productivity app is a never-ending .txt file](https://jeffhuang.com/productivity_text_file/) and Andrej Karpathy's [The Append-and-Review Note](https://karpathy.bearblog.dev/the-append-and-review-note/)
+- Web interface architecture loosely based on [How I write HTTP services in Go after 13 years](https://grafana.com/blog/how-i-write-http-services-in-go-after-13-years/) and [Simple Lists](https://benhoyt.com/writings/simple-lists/)
 
 Thanks 🙏
