@@ -63,6 +63,7 @@ func Read(r io.Reader) (Config, error) {
 		return Config{}, fmt.Errorf("failed to parse config: %w", err)
 	}
 
+	c.Saved = slices.DeleteFunc(c.Saved, func(s Saved) bool { return !s.Valid() })
 	return c, nil
 }
 

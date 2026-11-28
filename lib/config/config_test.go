@@ -99,6 +99,24 @@ func TestReadRejectsMalformedInput(t *testing.T) {
 	}
 }
 
+func TestReadDropsInvalidSavedItems(t *testing.T) {
+	input := `{"saved": [
+		{"kind": "folder", "value": "x"},
+		{"kind": "", "value": ""},
+		{"kind": "tag", "value": ""},
+		{"kind": "tag", "value": "books"}
+	]}`
+
+	c, err := config.Read(strings.NewReader(input))
+	if err != nil {
+		t.Fatalf("Read() error = %v", err)
+	}
+
+	if diff := cmp.Diff([]config.Saved{savedTag}, c.Saved); diff != "" {
+		t.Errorf("Saved mismatch (-want +got):\n%s", diff)
+	}
+}
+
 func TestLoadMissingFileIsEmptyConfig(t *testing.T) {
 	c, err := config.Load(filepath.Join(t.TempDir(), "one.config.json"))
 	if err != nil {
