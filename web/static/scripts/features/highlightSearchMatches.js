@@ -118,7 +118,15 @@ function createRange(nodes, start, end) {
   const last = nodes.findLast((n) => n.start < end) ?? first;
 
   const range = new Range();
-  range.setStart(first.node, start - first.start);
-  range.setEnd(last.node, end - last.start);
+  range.setStart(first.node, clampOffset(first, start));
+  range.setEnd(last.node, clampOffset(last, end));
   return range;
+}
+
+/**
+ * @param {IndexedNode} indexed
+ * @param {number} position
+ */
+function clampOffset(indexed, position) {
+  return Math.min(Math.max(position - indexed.start, 0), indexed.node.length);
 }
