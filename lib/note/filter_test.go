@@ -347,8 +347,7 @@ Matching everything is fun.
 	}
 }
 
-func TestFilterHasQuoteAndSnippet(t *testing.T) {
-	input := `# Plain
+const quoteAndSnippetFixture = `# Plain
 
 Nothing special, 1 > 0.
 
@@ -371,23 +370,20 @@ x := 1
 ` + "```" + `
 `
 
-	testcases := []struct {
-		name     string
-		filter   search.Filter[note.Note]
-		expected []string
-	}{
-		{"has quote", note.FilterHasQuote(), []string{"Quote", "Both"}},
-		{"has snippet", note.FilterHasSnippet(), []string{"Snippet", "Both"}},
+func TestFilterHasQuote(t *testing.T) {
+	notes := parseNotes(t, quoteAndSnippetFixture)
+	got := resultTitles(search.Search(note.Flat(notes), search.FilterChain[note.Note]{note.FilterHasQuote()}))
+
+	if diff := cmp.Diff([]string{"Quote", "Both"}, got); diff != "" {
+		t.Errorf("mismatch (-want +got):\n%s", diff)
 	}
+}
 
-	for _, tc := range testcases {
-		t.Run(tc.name, func(t *testing.T) {
-			notes := parseNotes(t, input)
-			got := resultTitles(search.Search(note.Flat(notes), search.FilterChain[note.Note]{tc.filter}))
+func TestFilterHasSnippet(t *testing.T) {
+	notes := parseNotes(t, quoteAndSnippetFixture)
+	got := resultTitles(search.Search(note.Flat(notes), search.FilterChain[note.Note]{note.FilterHasSnippet()}))
 
-			if diff := cmp.Diff(tc.expected, got, cmpopts.EquateEmpty()); diff != "" {
-				t.Errorf("mismatch (-want +got):\n%s", diff)
-			}
-		})
+	if diff := cmp.Diff([]string{"Snippet", "Both"}, got); diff != "" {
+		t.Errorf("mismatch (-want +got):\n%s", diff)
 	}
 }

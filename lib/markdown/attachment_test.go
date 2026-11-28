@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark/v2/renderer/html"
 )
 
-func TestAttachmentExtension(t *testing.T) {
+func TestNewAttachmentParser(t *testing.T) {
 	p := parser.New(parser.WithExtensions(markdown.NewAttachmentParser("/attachments/")))
 	r := html.New(html.WithExtensions(markdown.MediaHTMLRenderer))
 

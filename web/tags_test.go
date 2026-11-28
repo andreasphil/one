@@ -175,15 +175,3 @@ func TestGetTagRedirectsToTrailingSlash(t *testing.T) {
 		t.Errorf("Location = %q, want %q", loc, "/tags/groceries/")
 	}
 }
-
-func TestGetNoteLinksTagsToTagRoute(t *testing.T) {
-	router, _ := newTestRouter(t, tagNotes)
-
-	rec := get(t, router, "/notes/groceries/")
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
-	}
-
-	assertContainsAll(t, rec.Body.String(), `<a class="tag" href="/tags/groceries/">`)
-}

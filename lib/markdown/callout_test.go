@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark/v2/renderer/html"
 )
 
-func TestCalloutExtension(t *testing.T) {
+func TestNewCalloutParser(t *testing.T) {
 	p := parser.New(parser.WithExtensions(markdown.CalloutParser))
 	r := html.New(html.WithExtensions(markdown.CalloutHTMLRenderer))
 

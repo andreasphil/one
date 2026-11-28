@@ -57,14 +57,3 @@ func TestGetAttachmentWithoutAttachments(t *testing.T) {
 		t.Errorf("status = %v, want %v", rec.Code, http.StatusNotFound)
 	}
 }
-
-func TestGetNoteWithAttachments(t *testing.T) {
-	router, _ := newTestRouter(t, "# Trip\n\n![Beach](./attachments/beach.jpg)\n\n![](./attachments/waves.mp4)\n")
-
-	rec := get(t, router, "/notes/trip/")
-
-	assertContainsAll(t, rec.Body.String(),
-		`<img src="/attachments/beach.jpg" alt="Beach">`,
-		`<video controls preload="metadata" src="/attachments/waves.mp4"></video>`,
-	)
-}

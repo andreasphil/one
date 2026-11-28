@@ -8,7 +8,7 @@ import (
 	"github.com/andreasphil/one/lib/note"
 )
 
-func TestTag(t *testing.T) {
+func TestNewTag(t *testing.T) {
 	for _, name := range []string{"kermit", "#kermit"} {
 		t.Run(name, func(t *testing.T) {
 			tag := note.NewTag(name)
@@ -48,7 +48,7 @@ func TestNew(t *testing.T) {
 	}
 }
 
-func TestSlug(t *testing.T) {
+func TestNoteSlug(t *testing.T) {
 	type testcase struct {
 		name     string
 		note     note.Note
@@ -104,7 +104,7 @@ func TestSlug(t *testing.T) {
 	}
 }
 
-func TestSlugFunc(t *testing.T) {
+func TestSlug(t *testing.T) {
 	type testcase struct {
 		name     string
 		input    string
@@ -173,7 +173,7 @@ func TestSlugFunc(t *testing.T) {
 	}
 }
 
-func TestContent(t *testing.T) {
+func TestNoteContent(t *testing.T) {
 	type testcase struct {
 		name     string
 		raw      string
@@ -224,7 +224,7 @@ func TestContent(t *testing.T) {
 	}
 }
 
-func TestIsEmpty(t *testing.T) {
+func TestNoteIsEmpty(t *testing.T) {
 	type testcase struct {
 		name     string
 		note     note.Note
@@ -263,52 +263,124 @@ func TestIsEmpty(t *testing.T) {
 	}
 }
 
-func TestKindPredicates(t *testing.T) {
+func TestNoteIsDailyNote(t *testing.T) {
 	type testcase struct {
-		name       string
-		note       note.Note
-		daily      bool
-		child      bool
-		standalone bool
+		name     string
+		note     note.Note
+		expected bool
 	}
 
 	date := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 
 	testcases := []testcase{
 		{
-			name:  "daily note",
-			note:  note.Note{Title: "01.01.2026", Kind: note.KindDaily, Date: date},
-			daily: true,
+			name:     "daily note",
+			note:     note.Note{Title: "01.01.2026", Kind: note.KindDaily, Date: date},
+			expected: true,
 		},
 		{
-			name:  "child note",
-			note:  note.Note{Title: "Child Note", Kind: note.KindChild, Date: date},
-			child: true,
+			name:     "child note",
+			note:     note.Note{Title: "Child Note", Kind: note.KindChild, Date: date},
+			expected: false,
 		},
 		{
-			name:       "standalone note",
-			note:       note.Note{Title: "Regular Note"},
-			standalone: true,
+			name:     "standalone note",
+			note:     note.Note{Title: "Regular Note"},
+			expected: false,
 		},
 		{
-			name:       "standalone note whose title looks like a date",
-			note:       note.Note{Title: "01.01.2026"},
-			standalone: true,
+			name:     "standalone note whose title looks like a date",
+			note:     note.Note{Title: "01.01.2026"},
+			expected: false,
 		},
 	}
 
 	for _, tc := range testcases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := tc.note.IsDailyNote(); got != tc.daily {
-				t.Errorf("IsDailyNote() = %v, want %v", got, tc.daily)
+			if got := tc.note.IsDailyNote(); got != tc.expected {
+				t.Errorf("IsDailyNote() = %v, want %v", got, tc.expected)
 			}
+		})
+	}
+}
 
-			if got := tc.note.IsChildNote(); got != tc.child {
-				t.Errorf("IsChildNote() = %v, want %v", got, tc.child)
+func TestNoteIsChildNote(t *testing.T) {
+	type testcase struct {
+		name     string
+		note     note.Note
+		expected bool
+	}
+
+	date := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+
+	testcases := []testcase{
+		{
+			name:     "daily note",
+			note:     note.Note{Title: "01.01.2026", Kind: note.KindDaily, Date: date},
+			expected: false,
+		},
+		{
+			name:     "child note",
+			note:     note.Note{Title: "Child Note", Kind: note.KindChild, Date: date},
+			expected: true,
+		},
+		{
+			name:     "standalone note",
+			note:     note.Note{Title: "Regular Note"},
+			expected: false,
+		},
+		{
+			name:     "standalone note whose title looks like a date",
+			note:     note.Note{Title: "01.01.2026"},
+			expected: false,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.note.IsChildNote(); got != tc.expected {
+				t.Errorf("IsChildNote() = %v, want %v", got, tc.expected)
 			}
+		})
+	}
+}
 
-			if got := tc.note.IsStandalone(); got != tc.standalone {
-				t.Errorf("IsStandalone() = %v, want %v", got, tc.standalone)
+func TestNoteIsStandalone(t *testing.T) {
+	type testcase struct {
+		name     string
+		note     note.Note
+		expected bool
+	}
+
+	date := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
+
+	testcases := []testcase{
+		{
+			name:     "daily note",
+			note:     note.Note{Title: "01.01.2026", Kind: note.KindDaily, Date: date},
+			expected: false,
+		},
+		{
+			name:     "child note",
+			note:     note.Note{Title: "Child Note", Kind: note.KindChild, Date: date},
+			expected: false,
+		},
+		{
+			name:     "standalone note",
+			note:     note.Note{Title: "Regular Note"},
+			expected: true,
+		},
+		{
+			name:     "standalone note whose title looks like a date",
+			note:     note.Note{Title: "01.01.2026"},
+			expected: true,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.note.IsStandalone(); got != tc.expected {
+				t.Errorf("IsStandalone() = %v, want %v", got, tc.expected)
 			}
 		})
 	}

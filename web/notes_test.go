@@ -99,7 +99,7 @@ func mainOf(t *testing.T, body string) string {
 	return body[start:end]
 }
 
-func TestRootRedirectsToNotesList(t *testing.T) {
+func TestNewRouterRedirectsRootToNotesList(t *testing.T) {
 	router, _ := newTestRouter(t, "")
 
 	rec := get(t, router, "/")
@@ -138,7 +138,7 @@ func TestGetNotesListsChildNotes(t *testing.T) {
 	assertGolden(t, "notes_list_with_children.html", rec.Body.String())
 }
 
-func TestNavigationListsChildNotesFlat(t *testing.T) {
+func TestGetNotesListsChildNotesFlatInNavigation(t *testing.T) {
 	router, _ := newTestRouter(t,
 		"# 01.02.2026\n\nStandup at 9.\n\n## Groceries run\n\nWent to the store.\n\n# Reading list\n\nBooks.\n")
 
@@ -345,7 +345,7 @@ func TestGetNoteMarksActiveNoteInNavigation(t *testing.T) {
 	}
 }
 
-func TestStaticAssetsAreServed(t *testing.T) {
+func TestNewRouterServesStaticAssets(t *testing.T) {
 	router, _ := newTestRouter(t, "")
 
 	rec := get(t, router, "/static/styles/styles.css")
@@ -381,4 +381,27 @@ func TestGetNoteWithHTML(t *testing.T) {
 		"<p>Who’s <strong>there</strong>?</p>",
 		"<kbd>Space</kbd>",
 	)
+}
+
+func TestGetNoteWithAttachments(t *testing.T) {
+	router, _ := newTestRouter(t, "# Trip\n\n![Beach](./attachments/beach.jpg)\n\n![](./attachments/waves.mp4)\n")
+
+	rec := get(t, router, "/notes/trip/")
+
+	assertContainsAll(t, rec.Body.String(),
+		`<img src="/attachments/beach.jpg" alt="Beach">`,
+		`<video controls preload="metadata" src="/attachments/waves.mp4"></video>`,
+	)
+}
+
+func TestGetNoteLinksTagsToTagRoute(t *testing.T) {
+	router, _ := newTestRouter(t, tagNotes)
+
+	rec := get(t, router, "/notes/groceries/")
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+	}
+
+	assertContainsAll(t, rec.Body.String(), `<a class="tag" href="/tags/groceries/">`)
 }

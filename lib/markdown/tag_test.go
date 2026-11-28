@@ -9,7 +9,7 @@ import (
 	"github.com/yuin/goldmark/v2/renderer/html"
 )
 
-func TestTagExtension(t *testing.T) {
+func TestNewTagParser(t *testing.T) {
 	p := parser.New(parser.WithExtensions(markdown.TagParser))
 	r := html.New(html.WithExtensions(markdown.NewTagHTMLRenderer("/tags/")))
 

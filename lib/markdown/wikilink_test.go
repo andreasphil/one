@@ -10,7 +10,7 @@ import (
 	"github.com/yuin/goldmark/v2/renderer/html"
 )
 
-func TestWikiLinkExtension(t *testing.T) {
+func TestNewWikiLinkParser(t *testing.T) {
 	// Stands in for the note lookup the web server passes in, falling back to
 	// the plain slug for notes that don't exist.
 	resolve := func(target string) (string, bool) {

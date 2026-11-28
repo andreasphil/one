@@ -41,7 +41,7 @@ func titles(notes []note.Note) []string {
 	return got
 }
 
-func TestFileNotesProviderParsesOnStartup(t *testing.T) {
+func TestNewFileNotesProviderParsesOnStartup(t *testing.T) {
 	provider, _ := newProvider(t, "# First\n\nhello\n")
 
 	if got := titles(provider.Notes()); len(got) != 1 || got[0] != "First" {
@@ -49,7 +49,7 @@ func TestFileNotesProviderParsesOnStartup(t *testing.T) {
 	}
 }
 
-func TestFileNotesProviderReparsesChangedFile(t *testing.T) {
+func TestNewFileNotesProviderReparsesChangedFile(t *testing.T) {
 	provider, path := newProvider(t, "# First\n\nhello\n")
 
 	writeNotes(t, path, "# First\n\nhello\n\n# Second\n\nworld, and then some\n")
@@ -60,7 +60,7 @@ func TestFileNotesProviderReparsesChangedFile(t *testing.T) {
 	}
 }
 
-func TestFileNotesProviderKeepsNotesOnParseError(t *testing.T) {
+func TestNewFileNotesProviderKeepsNotesOnParseError(t *testing.T) {
 	provider, path := newProvider(t, "# First\n\nhello\n")
 
 	writeNotes(t, path, "no heading here, so parsing fails\n")
@@ -70,7 +70,7 @@ func TestFileNotesProviderKeepsNotesOnParseError(t *testing.T) {
 	}
 }
 
-func TestFileNotesProviderKeepsNotesOnMissingFile(t *testing.T) {
+func TestNewFileNotesProviderKeepsNotesOnMissingFile(t *testing.T) {
 	provider, path := newProvider(t, "# First\n\nhello\n")
 
 	if err := os.Remove(path); err != nil {
@@ -82,7 +82,7 @@ func TestFileNotesProviderKeepsNotesOnMissingFile(t *testing.T) {
 	}
 }
 
-func TestFileNotesProviderRecoversAfterParseError(t *testing.T) {
+func TestNewFileNotesProviderRecoversAfterParseError(t *testing.T) {
 	provider, path := newProvider(t, "# First\n\nhello\n")
 
 	writeNotes(t, path, "no heading here, so parsing fails\n")
