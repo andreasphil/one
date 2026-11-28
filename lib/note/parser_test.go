@@ -437,6 +437,16 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+func TestParseReportsWhereAnUnclosedFenceStarts(t *testing.T) {
+	input := "# Note 1\n\n```\ncode\n```\n\n# Note 2\n\n````\ncode block\n```\n"
+	_, err := note.Parse(strings.NewReader(input))
+
+	want := "invalid notes file content, fenced code block was not closed at line 9"
+	if err == nil || err.Error() != want {
+		t.Errorf("Parse(%q) error = %v, want %q", input, err, want)
+	}
+}
+
 func TestParseReturnsNoNotesForEmptyInput(t *testing.T) {
 	result, err := note.Parse(strings.NewReader(""))
 	if err != nil {

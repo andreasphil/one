@@ -3,6 +3,7 @@ package note
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -105,9 +106,12 @@ func Parse(input io.Reader) ([]Note, error) {
 	var current *Note
 
 	fenceLen := 0
+	fenceLine := 0
+	lineNo := 0
 
 	for scanner.Scan() {
 		line := scanner.Text()
+		lineNo++
 
 		if current == nil && !strings.HasPrefix(line, "# ") {
 			return nil, ErrMissingHeading
@@ -118,6 +122,7 @@ func Parse(input io.Reader) ([]Note, error) {
 				fenceLen = 0
 			}
 		} else if fenceLen = openingFenceLen(line); fenceLen > 0 {
+			fenceLine = lineNo
 			current.HasSnippet = true
 		} else {
 			if title, found := strings.CutPrefix(line, "# "); found {
@@ -163,7 +168,7 @@ func Parse(input io.Reader) ([]Note, error) {
 	}
 
 	if fenceLen > 0 {
-		return nil, ErrUnclosedFence
+		return nil, fmt.Errorf("%w at line %d", ErrUnclosedFence, fenceLine)
 	}
 
 	return notes, nil
