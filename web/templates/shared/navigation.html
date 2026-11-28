@@ -42,36 +42,40 @@
     </li>
   </ul>
 
-  <section>
-    <div class="caps font-size-small color-primary font-weight-medium">Saved</div>
-    <div has-fallback="{{ if not .Saved }}empty{{ end }}">
-      <ul>
-        {{ range .Saved }}
-          <li>
-            <a
-              href="{{ .URL }}"
-              title="{{ .Title }}"
-              {{ if .Current }}aria-current="page"{{ end }}
-            >
-              {{ if eq .Kind "note" }}
-                {{ template "sticky-note.svg" }}
-              {{ else if eq .Kind "tag" }}
-                {{ template "tag.svg" }}
-              {{ else }}
-                {{ template "search.svg" }}
-              {{ end }}
-              <span class="clamp">{{ .Title }}</span>
-            </a>
-          </li>
-        {{ end }}
-      </ul>
-
-      <div fallback-for="empty">
-        <p>{{ template "star.svg" }}</p>
-        <p>Nothing saved yet.</p>
+  {{ if not .Saved }}
+    <section>
+      <div class="caps font-size-small color-primary font-weight-medium">Saved</div>
+      <div>
+        <div fallback-for="empty">
+          <p>{{ template "star.svg" }}</p>
+          <p>Nothing saved yet.</p>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  {{ else }}
+    <ul>
+      <li class="caps font-size-small color-primary font-weight-medium">Saved</li>
+      {{ range .Saved }}
+        <li>
+          <a
+            href="{{ .URL }}"
+            title="{{ .Title }}"
+            {{ if .Current }}aria-current="page"{{ end }}
+          >
+            {{ if eq .Kind "note" }}
+              {{ template "sticky-note.svg" }}
+            {{ else if eq .Kind "tag" }}
+              {{ template "tag.svg" }}
+            {{ else }}
+              {{ template "search.svg" }}
+            {{ end }}
+            <span class="clamp">{{ .Title }}</span>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  {{ end }}
+
 
   <ul>
     <li class="caps font-size-small color-primary font-weight-medium">Recent</li>
