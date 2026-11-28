@@ -39,7 +39,7 @@
 }
 
 :root {
-  --c-highlight: oklch(92% 0.15 83);
+  --c-highlight: oklch(89% 0.14 89);
   --highlight-50: color-mix(in oklab, var(--c-bg), var(--c-highlight) 9%);
   --highlight-100: color-mix(in oklab, var(--c-bg), var(--c-highlight) 18%);
   --highlight-200: color-mix(in oklab, var(--c-bg), var(--c-highlight) 40%);

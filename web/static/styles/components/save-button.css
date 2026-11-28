@@ -6,7 +6,7 @@
 
   &:hover,
   &[aria-pressed="true"] {
-    --internal-fg: light-dark(oklch(from var(--c-highlight) 84% c h), var(--c-highlight));
+    --internal-fg: light-dark(oklch(from var(--c-highlight) l c h), var(--c-highlight));
   }
 
   &[aria-pressed="true"] svg {

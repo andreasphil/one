@@ -2,6 +2,7 @@ import { newNavigationAction, useCommands } from "../lib/commands.js";
 import { formatDate } from "../lib/format.js";
 import { getIcons } from "../state/icons.js";
 import { getNotes } from "../state/notes.js";
+import { getSaved } from "../state/saved.js";
 import { getTags } from "../state/tags.js";
 
 /** @import { Command } from "@andreasphil/command-bar" */
@@ -10,6 +11,7 @@ import { getTags } from "../state/tags.js";
 export function init() {
   const { getElement: icon } = getIcons();
   const { notes } = getNotes();
+  const { saved } = getSaved();
   const { tags } = getTags();
   const { register } = useCommands();
 
@@ -20,6 +22,15 @@ export function init() {
 
     return title;
   }
+
+  /** @type {Command[]} */
+  const savedCommands = saved.map((i) => ({
+    id: `saved:open:${i.URL}`,
+    name: i.Title,
+    groupName: "Saved",
+    icon: icon("Star"),
+    action: newNavigationAction(i.URL),
+  }));
 
   /** @type {Command[]} */
   const notesCommands = notes.map((i) => ({
@@ -89,5 +100,5 @@ export function init() {
     },
   ];
 
-  register(...notesCommands, ...tagsCommands, ...commands);
+  register(...savedCommands, ...notesCommands, ...tagsCommands, ...commands);
 }

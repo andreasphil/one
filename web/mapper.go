@@ -96,6 +96,7 @@ func mapToTags(n []note.Note) []string {
 
 // Saved ------------------------------------------------
 
+// Should mirror SavedLink in static/scripts/lib/types.ts.
 type savedLink struct {
 	Kind    config.Kind
 	Title   string

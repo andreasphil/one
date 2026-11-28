@@ -13,3 +13,11 @@ export type SearchMatch = {
   value: string;
   caseSensitive: boolean;
 };
+
+/** Should mirror savedLink in mapper.go. */
+export type SavedLink = {
+  Kind: "note" | "tag" | "search";
+  Title: string;
+  URL: string;
+  Current: boolean;
+};
