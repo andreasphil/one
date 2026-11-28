@@ -109,15 +109,21 @@ func Parse(input io.Reader) ([]Note, error) {
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		shouldParse := fenceLen == 0
+		if current == nil && !strings.HasPrefix(line, "# ") {
+			return nil, ErrMissingHeading
+		}
 
-		if shouldParse {
+		if fenceLen > 0 {
+			if isClosingFence(line, fenceLen) {
+				fenceLen = 0
+			}
+		} else if fenceLen = openingFenceLen(line); fenceLen > 0 {
+			current.HasSnippet = true
+		} else {
 			if title, found := strings.CutPrefix(line, "# "); found {
 				notes = append(notes, newRootNote(title))
 				root = last(notes)
 				current = root
-			} else if current == nil {
-				return nil, ErrMissingHeading
 			}
 
 			if childTitle, found := strings.CutPrefix(line, "## "); found && root != nil && root.IsDailyNote() {
@@ -147,15 +153,6 @@ func Parse(input io.Reader) ([]Note, error) {
 					current.Icon = emojis[0].Character
 				}
 			}
-		}
-
-		if fenceLen == 0 {
-			fenceLen = openingFenceLen(line)
-			if fenceLen > 0 {
-				current.HasSnippet = true
-			}
-		} else if isClosingFence(line, fenceLen) {
-			fenceLen = 0
 		}
 
 		current.Raw += line + "\n"

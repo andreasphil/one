@@ -492,6 +492,11 @@ func TestParseExtractsTags(t *testing.T) {
 			expected: util.NewSet[note.Tag](),
 		},
 		{
+			name:     "tags in the info string of a fenced code block",
+			input:    "# Note 1\n\n``` #tag_in_info\ncode\n```\n",
+			expected: util.NewSet[note.Tag](),
+		},
+		{
 			name:     "at the start of a line",
 			input:    "# Note 1\n\n#tag_1 Line 1",
 			expected: util.NewSetFrom([]note.Tag{note.NewTag("tag_1")}),
@@ -557,6 +562,11 @@ func TestParseExtractsLinks(t *testing.T) {
 		{
 			name:     "link in fenced code block",
 			input:    "# Note 1\n\n```\n[[Note 2]]\n```\n",
+			expected: util.NewSet[string](),
+		},
+		{
+			name:     "link in the info string of a fenced code block",
+			input:    "# Note 1\n\n``` [[Note 2]]\ncode\n```\n",
 			expected: util.NewSet[string](),
 		},
 	}
@@ -684,6 +694,11 @@ func TestParseExtractsIcon(t *testing.T) {
 		{
 			name:     "ignores emoji in fenced code block",
 			input:    "# Note 1\n\n```\n🎉\n```\n\n🚀 Line 1\n",
+			expected: "🚀",
+		},
+		{
+			name:     "ignores emoji in the info string of a fenced code block",
+			input:    "# Note 1\n\n``` 🎉\ncode\n```\n\n🚀 Line 1\n",
 			expected: "🚀",
 		},
 	}
