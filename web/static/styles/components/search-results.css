@@ -11,8 +11,6 @@
     background: var(--c-surface-bg);
     border-radius: var(--border-radius);
     border: var(--border-width) solid var(--c-border-variant);
-    contain-intrinsic-size: auto 20rem;
-    content-visibility: auto;
     padding: 1rem 1.25rem;
     scroll-margin: 10vh;
 

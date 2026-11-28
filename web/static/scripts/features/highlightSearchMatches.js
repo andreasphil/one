@@ -1,22 +1,27 @@
 import { getSearchMatches } from "../state/searchMatches.js";
 
-/** @import { SearchMatch } from "../lib/types.ts" */
-/** @typedef {{ node: Text, start: number }} IndexedNode */
+/** @import {SearchMatch} from "../lib/types.ts" */
+/** @typedef {{ node: Text; start: number }} IndexedNode */
 
 const blockSelector = "p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th, dt, dd, div";
 
-export function init() {
+export function init({ maxPerResult = 10, maxTotal = 200 } = {}) {
   if (!("highlights" in CSS)) return;
 
   const { matches } = getSearchMatches();
   const highlight = new Highlight();
   highlight.priority = 1;
 
-  for (const [slug, terms] of Object.entries(matches)) {
-    const result = document.getElementById(`result-${slug}`);
-    if (!result) continue;
+  for (const result of document.querySelectorAll("[id^='result-']")) {
+    if (!(result instanceof HTMLElement)) continue;
 
-    for (const range of resultRanges(result, terms)) highlight.add(range);
+    const terms = matches[result.id.substring("result-".length)];
+    if (!terms) continue;
+
+    const remaining = Math.min(maxPerResult, maxTotal - highlight.size);
+    if (remaining <= 0) break;
+
+    for (const range of resultRanges(result, terms).take(remaining)) highlight.add(range);
   }
 
   CSS.highlights.set("search-match", highlight);
