@@ -2,7 +2,7 @@ import { BaseElement } from "../lib/baseElement.js";
 import { useCommands } from "../lib/commands.js";
 import { isEditable, matchShortcut } from "../lib/keyboard.js";
 import { useListNavigation } from "../lib/listNavigation.js";
-import { getIcons } from "../state/icons.js";
+import { icon } from "../lib/icons.js";
 
 const maximizedKey = "maximize_note";
 
@@ -35,7 +35,6 @@ export class NoteView extends BaseElement {
 
     document.addEventListener("keydown", this, { signal });
 
-    const { getElement: icon } = getIcons();
     const { register } = useCommands();
 
     const removeCommands = register({
@@ -43,7 +42,7 @@ export class NoteView extends BaseElement {
       name: "Toggle fullscreen",
       groupName: "Note",
       chord: "f",
-      icon: icon("Maximize2"),
+      icon: icon("maximize-2"),
       action: () => this.toggleMaximized(),
     });
 

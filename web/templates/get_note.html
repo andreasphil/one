@@ -18,7 +18,7 @@
           {{- .Data.HTML -}}
         {{ else }}
           <div fallback-for="empty">
-            <p>{{ template "ghost.svg" }}</p>
+            <p>{{ icon "ghost" }}</p>
             <p>This note has no text.</p>
           </div>
         {{ end }}
@@ -31,19 +31,19 @@
           <li>
             {{- if .Data.Note.IsStandalone -}}
               <span class="color-variant font-weight-medium">
-                {{ template "sparkles.svg" }}
+                {{ icon "sparkles" }}
                 Knowledge Base
               </span>
             {{- else -}}
               {{ $noteDate := .Data.Note.Date.Format "02.01.2006 (Mon)" }}
               {{ if .Data.Note.IsChildNote }}
                 <a href="/notes/{{ .Data.Note.Date.Format "2006-01-02" }}/">
-                  {{ template "calendar.svg" }}
+                  {{ icon "calendar" }}
                   {{ $noteDate }}
                 </a>
               {{ else }}
                 <span class="color-variant font-weight-medium">
-                  {{ template "calendar.svg" }}
+                  {{ icon "calendar" }}
                   {{ $noteDate }}
                 </span>
               {{ end }}
@@ -60,7 +60,7 @@
               style="anchor-name: --notemenu-anchor"
               variant="muted"
             >
-              {{ template "pencil-ruler.svg" }}
+              {{ icon "pencil-ruler" }}
               Tools
             </button>
           </li>
@@ -100,7 +100,7 @@
               </div>
 
               <div fallback-for="empty">
-                <p>{{ template "tag-x.svg" }}</p>
+                <p>{{ icon "tag-x" }}</p>
                 <p>This note has no tags.</p>
               </div>
             </div>

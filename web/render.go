@@ -33,8 +33,15 @@ type data[T any] struct {
 type renderFunc[T any] func(http.ResponseWriter, *http.Request, data[T]) error
 
 func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string) renderFunc[T] {
+	icons, err := loadIcons(templatesFS, "templates/icons/*.svg")
+	if err != nil {
+		panic(err)
+	}
+
 	helpers := template.FuncMap{
-		"hasPrefix": strings.HasPrefix,
+		"hasPrefix":  strings.HasPrefix,
+		"icon":       icons.icon,
+		"iconSprite": func() template.HTML { return icons.sprite },
 
 		"dict": func(values ...any) (map[string]any, error) {
 			if len(values)%2 != 0 {
@@ -58,7 +65,6 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 
 	t := template.Must(template.New("").Funcs(helpers).ParseFS(templatesFS, "templates/shared/*.html"))
 	template.Must(t.ParseFS(templatesFS, "templates/components/*.html"))
-	template.Must(t.ParseFS(templatesFS, "templates/icons/*.svg"))
 	template.Must(t.ParseFS(templatesFS, fmt.Sprintf("templates/%v", name)))
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {

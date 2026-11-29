@@ -1,5 +1,5 @@
 import { BaseElement } from "../lib/baseElement.js";
-import { getIcons } from "../state/icons.js";
+import { icon } from "../lib/icons.js";
 
 /** @param {string} query */
 function toSearchLink(query, base = location.href) {
@@ -46,12 +46,10 @@ export class RecentSearches extends BaseElement {
   }
 
   render() {
-    const { getElement: icon } = getIcons();
-
     this.#fallback.setAttribute("fallback-for", "empty");
 
     const fallbackIcon = document.createElement("p");
-    fallbackIcon.append(icon("Search"));
+    fallbackIcon.append(icon("search"));
 
     const fallbackText = document.createElement("p");
     fallbackText.textContent = "No recent searches.";
@@ -62,8 +60,6 @@ export class RecentSearches extends BaseElement {
   /** @param {{ value?: string[] }} state */
   #sync(state) {
     if (state.value !== undefined) {
-      const { getElement: icon } = getIcons();
-
       const items = state.value.map((i) => {
         const item = document.createElement("li");
 
@@ -76,7 +72,7 @@ export class RecentSearches extends BaseElement {
         button.setAttribute("variant", "muted");
         button.setAttribute("size", "small");
         button.dataset.query = i;
-        button.append(icon("X"));
+        button.append(icon("x"));
 
         const label = document.createElement("span");
         label.classList.add("visually-hidden");

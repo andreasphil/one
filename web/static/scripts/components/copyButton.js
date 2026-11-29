@@ -1,5 +1,5 @@
 import { BaseElement } from "../lib/baseElement.js";
-import { getIcons } from "../state/icons.js";
+import { icon } from "../lib/icons.js";
 
 /** @param {string | null} value */
 function plainTextItem(value) {
@@ -84,8 +84,6 @@ export class CopyButton extends BaseElement {
   }
 
   render() {
-    const { getElement: icon } = getIcons();
-
     this.#element.setAttribute("type", "button");
 
     const slot = document.createElement("span");
@@ -94,12 +92,12 @@ export class CopyButton extends BaseElement {
 
     const label = document.createElement("span");
     label.classList.add("label");
-    label.append(icon("Copy"), this.#labelText);
+    label.append(icon("copy"), this.#labelText);
     slot.append(label);
 
     const copied = document.createElement("span");
     copied.classList.add("copied-message");
-    copied.append(icon("Check"), this.#copiedText);
+    copied.append(icon("check"), this.#copiedText);
     slot.append(copied);
   }
 

@@ -1,6 +1,6 @@
 import { newNavigationAction, useCommands } from "../lib/commands.js";
 import { formatDate } from "../lib/format.js";
-import { getIcons } from "../state/icons.js";
+import { icon } from "../lib/icons.js";
 import { getNotes } from "../state/notes.js";
 import { getSaved } from "../state/saved.js";
 import { getTags } from "../state/tags.js";
@@ -9,7 +9,6 @@ import { getTags } from "../state/tags.js";
 /** @import { NoteMeta } from "../lib/types.ts" */
 
 export function init() {
-  const { getElement: icon } = getIcons();
   const { notes } = getNotes();
   const { saved } = getSaved();
   const { tags } = getTags();
@@ -28,7 +27,7 @@ export function init() {
     id: `saved:open:${i.URL}`,
     name: i.Title,
     groupName: "Saved",
-    icon: icon("Star"),
+    icon: icon("star"),
     action: newNavigationAction(i.URL),
   }));
 
@@ -37,7 +36,7 @@ export function init() {
     id: `note:open:${i.Slug}`,
     name: formatNoteTitle(i),
     groupName: "Notes",
-    icon: icon("StickyNote"),
+    icon: icon("sticky-note"),
     action: newNavigationAction(`/notes/${i.Slug}/`),
   }));
 
@@ -47,7 +46,7 @@ export function init() {
     name: i,
     alias: [`#${i}`],
     groupName: "Tags",
-    icon: icon("Tag"),
+    icon: icon("tag"),
     action: newNavigationAction(`/tags/${i}/`),
   }));
 
@@ -59,7 +58,7 @@ export function init() {
       name: "Search",
       chord: "gs",
       groupName: "Open",
-      icon: icon("Search"),
+      icon: icon("search"),
       action: newNavigationAction("/search/"),
     },
     {
@@ -67,7 +66,7 @@ export function init() {
       name: "Notes",
       chord: "gn",
       groupName: "Open",
-      icon: icon("StickyNote"),
+      icon: icon("sticky-note"),
       action: newNavigationAction("/notes/"),
     },
     {
@@ -75,7 +74,7 @@ export function init() {
       name: "Tags",
       chord: "gx",
       groupName: "Open",
-      icon: icon("Tag"),
+      icon: icon("tag"),
       action: newNavigationAction("/tags/"),
     },
     {
@@ -83,7 +82,7 @@ export function init() {
       name: "Today",
       chord: "gt",
       groupName: "Open",
-      icon: icon("Calendar"),
+      icon: icon("calendar"),
       action: newNavigationAction(`/notes/${new Date().toISOString().substring(0, 10)}/`),
     },
 
@@ -92,7 +91,7 @@ export function init() {
       id: "reveal-in-sidebar",
       name: "Reveal in sidebar",
       groupName: "App",
-      icon: icon("Pipette"),
+      icon: icon("pipette"),
       action: () => {
         const current = document.querySelector('[aria-current="page"]');
         current?.scrollIntoView({ behavior: "smooth", block: "center" });
