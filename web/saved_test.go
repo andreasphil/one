@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -53,6 +54,15 @@ func (f *fakeConfigStore) UpdateConfig(update func(config.Config) config.Config)
 	return nil
 }
 
+func assertCurrentSavedLink(t *testing.T, nav, href, title string) {
+	t.Helper()
+
+	link := regexp.MustCompile(`href="` + regexp.QuoteMeta(href) + `"\s+title="` + regexp.QuoteMeta(title) + `"\s+aria-current="page"`)
+	if !link.MatchString(nav) {
+		t.Errorf("saved link %q is not marked as the current page:\n%s", title, nav)
+	}
+}
+
 func newSavedTestRouter(t *testing.T, saved ...config.Saved) (http.Handler, *fakeConfigStore) {
 	t.Helper()
 
@@ -67,7 +77,7 @@ func TestSavedShowsFallbackWhenEmpty(t *testing.T) {
 
 	nav := navOf(t, get(t, router, "/notes/").Body.String())
 
-	assertContainsAll(t, nav, "Saved", `has-fallback="empty"`, "Nothing saved yet.")
+	assertContainsAll(t, nav, "Saved", `fallback-for="empty"`, "Nothing saved yet.")
 }
 
 func TestSavedListsItemsInSidebar(t *testing.T) {
@@ -85,8 +95,11 @@ func TestSavedListsItemsInSidebar(t *testing.T) {
 		`href="/tags/groceries/"`,
 		`href="/search/?query=milk&#43;%26&#43;eggs"`,
 		"milk &amp; eggs",
-		`has-fallback=""`,
 	)
+
+	if strings.Contains(nav, "Nothing saved yet.") {
+		t.Errorf("navigation shows the empty state despite saved items:\n%s", nav)
+	}
 }
 
 func TestSavedItemsAreSortedAlphabetically(t *testing.T) {
@@ -129,7 +142,7 @@ func TestSavedMarksCurrentPageInSidebar(t *testing.T) {
 
 	nav := navOf(t, get(t, router, "/search/?query=milk").Body.String())
 
-	assertContainsAll(t, nav, `href="/search/?query=milk"`+"\n"+`              title="milk"`+"\n"+`              aria-current="page"`)
+	assertCurrentSavedLink(t, nav, "/search/?query=milk", "milk")
 
 	if n := strings.Count(nav, `aria-current="page"`); n != 2 {
 		t.Errorf("active nav entries = %d, want 2 (search link and saved search)", n)
@@ -142,7 +155,7 @@ func TestSavedSearchIsRecognizedDespiteSurroundingSpaces(t *testing.T) {
 	body := get(t, router, "/search/?query=milk%20").Body.String()
 
 	assertContainsAll(t, mainOf(t, body), `aria-pressed="true"`, `name="value" value="milk"`)
-	assertContainsAll(t, navOf(t, body), `title="milk"`+"\n"+`              aria-current="page"`)
+	assertCurrentSavedLink(t, navOf(t, body), "/search/?query=milk", "milk")
 }
 
 func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
