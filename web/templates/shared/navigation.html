@@ -42,19 +42,16 @@
     </li>
   </ul>
 
-  {{ if not .Saved }}
-    <section>
-      <div class="caps font-size-small color-primary font-weight-medium">Saved</div>
-      <div>
+  <ul>
+    <li class="caps-h">Saved</li>
+    {{ if not .Saved }}
+      <li>
         <div fallback-for="empty">
           <p>{{ template "star.svg" }}</p>
           <p>Nothing saved yet.</p>
         </div>
-      </div>
-    </section>
-  {{ else }}
-    <ul>
-      <li class="caps font-size-small color-primary font-weight-medium">Saved</li>
+      </li>
+    {{ else }}
       {{ range .Saved }}
         <li>
           <a
@@ -73,12 +70,11 @@
           </a>
         </li>
       {{ end }}
-    </ul>
-  {{ end }}
-
+    {{ end }}
+  </ul>
 
   <ul>
-    <li class="caps font-size-small color-primary font-weight-medium">Recent</li>
+    <li class="caps-h">Recent</li>
     {{ range .RecentNotes }}
       <li>
         {{ template "note_link.html" (dict "Note" . "CurrentURL" $.CurrentURL) }}

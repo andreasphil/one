@@ -31,7 +31,7 @@
 
     {{ if .Data.Tag }}
       <div class="results-heading">
-        <h2 class="caps font-size-small color-primary font-weight-medium">
+        <h2 class="caps-h">
           {{ len .Data.Results }} note{{ if ne (len .Data.Results) 1 }}s{{ end }} tagged
           "{{ .Data.Tag }}"
         </h2>

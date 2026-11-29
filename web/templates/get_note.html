@@ -53,24 +53,22 @@
             {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved "Labeled" true) }}
           </li>
           <li>
-            <span>
-              <button
-                commandfor="notemenu"
-                command="toggle-popover"
-                data-focuskey="t"
-                style="anchor-name: --notemenu-anchor"
-                variant="muted"
-              >
-                {{ template "pencil-ruler.svg" }}
-                Tools
-              </button>
-            </span>
+            <button
+              commandfor="notemenu"
+              command="toggle-popover"
+              data-focuskey="t"
+              style="anchor-name: --notemenu-anchor"
+              variant="muted"
+            >
+              {{ template "pencil-ruler.svg" }}
+              Tools
+            </button>
           </li>
         </ul>
 
         {{- if .Data.Note.Children -}}
           <ul>
-            <li class="caps font-size-small color-primary font-weight-medium">Also on this day</li>
+            <li class="caps-h">Also on this day</li>
             {{ range .Data.Note.Children }}
               <li>
                 {{ template "note_link.html" (dict "Note" . ) }}
@@ -81,7 +79,7 @@
 
         {{- if .Data.Connections -}}
           <ul>
-            <li class="caps font-size-small color-primary font-weight-medium">Connections</li>
+            <li class="caps-h">Connections</li>
             {{ range .Data.Connections }}
               <li>
                 {{ template "note_link.html" (dict "Note" . "CurrentURL" "") }}
@@ -92,17 +90,19 @@
 
 
         <section>
-          <div class="caps font-size-small color-primary font-weight-medium">Tags</div>
-          <div has-fallback>
-            <div class="tags">
-              {{- range .Data.Note.Tags.Values -}}
-                <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
-              {{- end -}}
-            </div>
+          <div class="caps-h">Tags</div>
+          <div>
+            <div has-fallback>
+              <div class="tags">
+                {{- range .Data.Note.Tags.Values -}}
+                  <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
+                {{- end -}}
+              </div>
 
-            <div fallback-for="empty">
-              <p>{{ template "tag-x.svg" }}</p>
-              <p>This note has no tags.</p>
+              <div fallback-for="empty">
+                <p>{{ template "tag-x.svg" }}</p>
+                <p>This note has no tags.</p>
+              </div>
             </div>
           </div>
         </section>
