@@ -5,130 +5,128 @@
 
 {{ define "content" }}
   <x-noteview>
-    <div class="content">
-      <div class="prose" id="note">
-        <h1>
-          {{ if .Data.Note.Icon }}
-            <span class="glow" data-content="{{ .Data.Note.Icon }}">{{ .Data.Note.Icon }}</span>
-          {{ end }}
-          {{ .Data.Note.Title }}
-        </h1>
-
-        {{ if .Data.Note.Content }}
-          {{- .Data.HTML -}}
-        {{ else }}
-          <div fallback-for="empty">
-            <p>{{ icon "ghost" }}</p>
-            <p>This note has no text.</p>
-          </div>
+    <div class="prose" id="note">
+      <h1>
+        {{ if .Data.Note.Icon }}
+          <span class="glow" data-content="{{ .Data.Note.Icon }}">{{ .Data.Note.Icon }}</span>
         {{ end }}
-      </div>
-    </div>
+        {{ .Data.Note.Title }}
+      </h1>
 
-    <aside>
-      <nav>
-        <ul>
-          <li>
-            {{- if .Data.Note.IsStandalone -}}
-              <span class="color-variant font-weight-medium">
-                {{ icon "sparkles" }}
-                Knowledge Base
-              </span>
-            {{- else -}}
-              {{ $noteDate := .Data.Note.Date.Format "02.01.2006 (Mon)" }}
-              {{ if .Data.Note.IsChildNote }}
-                <a href="/notes/{{ .Data.Note.Date.Format "2006-01-02" }}/">
-                  {{ icon "calendar" }}
-                  {{ $noteDate }}
-                </a>
-              {{ else }}
-                <span class="color-variant font-weight-medium">
-                  {{ icon "calendar" }}
-                  {{ $noteDate }}
-                </span>
-              {{ end }}
-            {{- end -}}
-          </li>
-          <li>
-            {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved "Labeled" true) }}
-          </li>
-          <li>
-            <button
-              commandfor="notemenu"
-              command="toggle-popover"
-              data-focuskey="t"
-              style="anchor-name: --notemenu-anchor"
-              variant="muted"
-            >
-              {{ icon "pencil-ruler" }}
-              Tools
-            </button>
-          </li>
-        </ul>
-
-        {{- if .Data.Note.Children -}}
-          <ul>
-            <li class="caps-h">Also on this day</li>
-            {{ range .Data.Note.Children }}
-              <li>
-                {{ template "note_link.html" (dict "Note" . ) }}
-              </li>
-            {{ end }}
-          </ul>
-        {{- end -}}
-
-        {{- if .Data.Connections -}}
-          <ul>
-            <li class="caps-h">Connections</li>
-            {{ range .Data.Connections }}
-              <li>
-                {{ template "note_link.html" (dict "Note" . "CurrentURL" "") }}
-              </li>
-            {{ end }}
-          </ul>
-        {{- end -}}
-
-
-        <section>
-          <div class="caps-h">Tags</div>
-          <div has-fallback>
-            <div class="tags">
-              {{- range .Data.Note.Tags.Values -}}
-                <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
-              {{- end -}}
-            </div>
-
-            <div fallback-for="empty">
-              <p>{{ icon "tag-x" }}</p>
-              <p>This note has no tags.</p>
-            </div>
-          </div>
-        </section>
-      </nav>
-    </aside>
-
-    <menu
-      id="notemenu"
-      popover
-      style="position-anchor: --notemenu-anchor; position-area: bottom span-right;"
-    >
-      <li role="menuitem">Copy...</li>
-      <li role="menuitem">
-        <x-copybutton label="Title" value="{{ .Data.Note.Title }}"></x-copybutton>
-      </li>
-      <li role="menuitem">
-        <x-copybutton label="Slug" value="{{ .Data.Note.Slug }}"></x-copybutton>
-      </li>
       {{ if .Data.Note.Content }}
-        <li role="menuitem">
-          <x-copybutton label="Markdown" valuefrom="clientState.NoteRaw"></x-copybutton>
-        </li>
-        <li role="menuitem">
-          <x-copybutton label="Rich text" valuefrom="note"></x-copybutton>
-        </li>
+        {{- .Data.HTML -}}
+      {{ else }}
+        <div fallback-for="empty">
+          <p>{{ icon "ghost" }}</p>
+          <p>This note has no text.</p>
+        </div>
       {{ end }}
-    </menu>
+    </div>
 
     <script id="clientState.NoteRaw" type="application/json">{{ .Data.Note.Raw }}</script>
   </x-noteview>
+{{ end }}
+
+{{ define "aside" }}
+  <nav>
+    <ul>
+      <li>
+        {{- if .Data.Note.IsStandalone -}}
+          <span class="color-variant font-weight-medium">
+            {{ icon "sparkles" }}
+            Knowledge Base
+          </span>
+        {{- else -}}
+          {{ $noteDate := .Data.Note.Date.Format "02.01.2006 (Mon)" }}
+          {{ if .Data.Note.IsChildNote }}
+            <a href="/notes/{{ .Data.Note.Date.Format "2006-01-02" }}/">
+              {{ icon "calendar" }}
+              {{ $noteDate }}
+            </a>
+          {{ else }}
+            <span class="color-variant font-weight-medium">
+              {{ icon "calendar" }}
+              {{ $noteDate }}
+            </span>
+          {{ end }}
+        {{- end -}}
+      </li>
+      <li>
+        {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved "Labeled" true) }}
+      </li>
+      <li>
+        <button
+          commandfor="notemenu"
+          command="toggle-popover"
+          data-focuskey="t"
+          style="anchor-name: --notemenu-anchor"
+          variant="muted"
+        >
+          {{ icon "pencil-ruler" }}
+          Tools
+        </button>
+      </li>
+    </ul>
+
+    {{- if .Data.Note.Children -}}
+      <ul>
+        <li class="caps-h">Also on this day</li>
+        {{ range .Data.Note.Children }}
+          <li>
+            {{ template "note_link.html" (dict "Note" . ) }}
+          </li>
+        {{ end }}
+      </ul>
+    {{- end -}}
+
+    {{- if .Data.Connections -}}
+      <ul>
+        <li class="caps-h">Connections</li>
+        {{ range .Data.Connections }}
+          <li>
+            {{ template "note_link.html" (dict "Note" . "CurrentURL" "") }}
+          </li>
+        {{ end }}
+      </ul>
+    {{- end -}}
+
+
+    <section>
+      <div class="caps-h">Tags</div>
+      <div has-fallback>
+        <div class="tags">
+          {{- range .Data.Note.Tags.Values -}}
+            <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
+          {{- end -}}
+        </div>
+
+        <div fallback-for="empty">
+          <p>{{ icon "tag-x" }}</p>
+          <p>This note has no tags.</p>
+        </div>
+      </div>
+    </section>
+  </nav>
+
+  <menu
+    id="notemenu"
+    popover
+    style="position-anchor: --notemenu-anchor; position-area: bottom span-right;"
+  >
+    <li role="menuitem">Copy...</li>
+    <li role="menuitem">
+      <x-copybutton label="Title" value="{{ .Data.Note.Title }}"></x-copybutton>
+    </li>
+    <li role="menuitem">
+      <x-copybutton label="Slug" value="{{ .Data.Note.Slug }}"></x-copybutton>
+    </li>
+    {{ if .Data.Note.Content }}
+      <li role="menuitem">
+        <x-copybutton label="Markdown" valuefrom="clientState.NoteRaw"></x-copybutton>
+      </li>
+      <li role="menuitem">
+        <x-copybutton label="Rich text" valuefrom="note"></x-copybutton>
+      </li>
+    {{ end }}
+  </menu>
 {{ end }}

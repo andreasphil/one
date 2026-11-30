@@ -2,6 +2,7 @@
 
 {{ define "sidebar" }}{{ end }}
 {{ define "content" }}{{ end }}
+{{ define "aside" }}{{ end }}
 
 {{ define "page" }}
   <div class="layout">
@@ -12,5 +13,9 @@
     <main>
       {{ template "content" . }}
     </main>
+
+    <aside>
+      {{- template "aside" . -}}
+    </aside>
   </div>
 {{ end }}

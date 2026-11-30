@@ -87,13 +87,13 @@ func assertGolden(t *testing.T, name string, got string) {
 	}
 }
 
-func mainOf(t *testing.T, body string) string {
+func contentOf(t *testing.T, body string) string {
 	t.Helper()
 
 	start := strings.Index(body, "<main>")
-	end := strings.Index(body, "</main>")
+	end := strings.LastIndex(body, "</aside>")
 	if start < 0 || end < start {
-		t.Fatalf("body has no <main> element, got:\n%s", body)
+		t.Fatalf("body has no <main> element and right sidebar, got:\n%s", body)
 	}
 
 	return body[start:end]
@@ -164,7 +164,7 @@ func TestGetNotesShowsExcerpts(t *testing.T) {
 
 	rec := get(t, router, "/notes/")
 
-	assertContainsAll(t, mainOf(t, rec.Body.String()), "Hello world, this is the excerpt.")
+	assertContainsAll(t, contentOf(t, rec.Body.String()), "Hello world, this is the excerpt.")
 }
 
 func TestGetNotesOmitsExcerptForEmptyNote(t *testing.T) {
@@ -172,7 +172,7 @@ func TestGetNotesOmitsExcerptForEmptyNote(t *testing.T) {
 
 	rec := get(t, router, "/notes/")
 
-	content := mainOf(t, rec.Body.String())
+	content := contentOf(t, rec.Body.String())
 
 	assertContainsAll(t, content, "Empty note")
 
@@ -187,7 +187,7 @@ func TestGetNotesShowsIcons(t *testing.T) {
 
 	rec := get(t, router, "/notes/")
 
-	content := mainOf(t, rec.Body.String())
+	content := contentOf(t, rec.Body.String())
 
 	assertContainsAll(t, content, `data-content="`+"\U0001F389"+`"`)
 
@@ -205,7 +205,7 @@ func TestGetNotesWithNoNotesShowsEmptyState(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
-	assertContainsAll(t, mainOf(t, rec.Body.String()),
+	assertContainsAll(t, contentOf(t, rec.Body.String()),
 		`has-fallback="empty"`,
 		"0 notes",
 		"Welcome!",

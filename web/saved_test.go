@@ -142,7 +142,7 @@ func TestSavedSearchIsRecognizedDespiteSurroundingSpaces(t *testing.T) {
 
 	body := get(t, router, "/search/?query=milk%20").Body.String()
 
-	assertContainsAll(t, mainOf(t, body), `aria-pressed="true"`, `name="value" value="milk"`)
+	assertContainsAll(t, contentOf(t, body), `aria-pressed="true"`, `name="value" value="milk"`)
 }
 
 func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
@@ -162,7 +162,7 @@ func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
 		t.Errorf("tag was not saved, config = %+v", store.config)
 	}
 
-	main := mainOf(t, get(t, router, "/tags/groceries/").Body.String())
+	main := contentOf(t, get(t, router, "/tags/groceries/").Body.String())
 
 	assertContainsAll(t, main,
 		`aria-pressed="true"`,
@@ -252,7 +252,7 @@ func TestSaveWithoutConfigStoreKeepsItemsInMemory(t *testing.T) {
 func TestNoteShowsSaveButtonWithLabel(t *testing.T) {
 	router, _ := newSavedTestRouter(t)
 
-	main := mainOf(t, get(t, router, "/notes/reading-list/").Body.String())
+	main := contentOf(t, get(t, router, "/notes/reading-list/").Body.String())
 
 	assertContainsAll(t, main,
 		`name="kind" value="note"`,
@@ -265,7 +265,7 @@ func TestNoteShowsSaveButtonWithLabel(t *testing.T) {
 func TestNoteShowsSavedLabelWhenSaved(t *testing.T) {
 	router, _ := newSavedTestRouter(t, config.Saved{Kind: config.KindNote, Value: "reading-list"})
 
-	main := mainOf(t, get(t, router, "/notes/reading-list/").Body.String())
+	main := contentOf(t, get(t, router, "/notes/reading-list/").Body.String())
 
 	assertContainsAll(t, main, `aria-pressed="true"`, "Saved\n")
 }
@@ -274,7 +274,7 @@ func TestSaveButtonHasKeyboardShortcut(t *testing.T) {
 	router, _ := newSavedTestRouter(t)
 
 	for _, path := range []string{"/notes/reading-list/", "/tags/books/", "/search/?query=milk"} {
-		main := mainOf(t, get(t, router, path).Body.String())
+		main := contentOf(t, get(t, router, path).Body.String())
 		assertContainsAll(t, main, `data-focuskey="s"`)
 	}
 }
@@ -282,7 +282,7 @@ func TestSaveButtonHasKeyboardShortcut(t *testing.T) {
 func TestSearchWithoutQueryHasNoSaveButton(t *testing.T) {
 	router, _ := newSavedTestRouter(t)
 
-	main := mainOf(t, get(t, router, "/search/").Body.String())
+	main := contentOf(t, get(t, router, "/search/").Body.String())
 
 	if strings.Contains(main, "save-button") {
 		t.Errorf("search without a query shows a save button:\n%s", main)

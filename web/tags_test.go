@@ -58,7 +58,7 @@ func TestGetTagsWithNoTagsShowsFallback(t *testing.T) {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
 	}
 
-	assertContainsAll(t, mainOf(t, rec.Body.String()),
+	assertContainsAll(t, contentOf(t, rec.Body.String()),
 		`has-fallback="empty"`,
 		"0 tags",
 		"No tags.",
@@ -130,7 +130,7 @@ func TestGetTagMarksCurrentTagInList(t *testing.T) {
 		t.Errorf("current tag = %d, want 1, body:\n%s", n, body)
 	}
 
-	link := mainOf(t, body)
+	link := contentOf(t, body)
 	start := strings.Index(link, `href="/tags/groceries/"`)
 	if start < 0 {
 		t.Fatalf("body has no link to the current tag, got:\n%s", body)

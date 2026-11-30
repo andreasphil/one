@@ -116,27 +116,30 @@
     <main>
       
   <x-noteview>
-    <div class="content">
-      <div class="prose" id="note">
-        <h1>
-          
-          My Guide
-        </h1>
+    <div class="prose" id="note">
+      <h1>
+        
+        My Guide
+      </h1>
 
-        <p>Some helpful content.</p>
+      <p>Some helpful content.</p>
 
-      </div>
     </div>
 
+    <script id="clientState.NoteRaw" type="application/json">"# My Guide #golang\n\nSome helpful content.\n"</script>
+  </x-noteview>
+
+    </main>
+
     <aside>
-      <nav>
-        <ul>
-          <li><span class="color-variant font-weight-medium">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkles"></use></svg>
-                Knowledge Base
-              </span></li>
-          <li>
-            
+  <nav>
+    <ul>
+      <li><span class="color-variant font-weight-medium">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sparkles"></use></svg>
+            Knowledge Base
+          </span></li>
+      <li>
+        
 
 <form method="post" action="/saved/" class="save-form">
   <input type="hidden" name="kind" value="note" />
@@ -156,59 +159,54 @@
   
 </form>
 
-          </li>
-          <li>
-            <button
-              commandfor="notemenu"
-              command="toggle-popover"
-              data-focuskey="t"
-              style="anchor-name: --notemenu-anchor"
-              variant="muted"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pencil-ruler"></use></svg>
-              Tools
-            </button>
-          </li>
-        </ul><section>
-          <div class="caps-h">Tags</div>
-          <div has-fallback>
-            <div class="tags"><a class="tag" href="/tags/golang/">golang</a></div>
+      </li>
+      <li>
+        <button
+          commandfor="notemenu"
+          command="toggle-popover"
+          data-focuskey="t"
+          style="anchor-name: --notemenu-anchor"
+          variant="muted"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pencil-ruler"></use></svg>
+          Tools
+        </button>
+      </li>
+    </ul><section>
+      <div class="caps-h">Tags</div>
+      <div has-fallback>
+        <div class="tags"><a class="tag" href="/tags/golang/">golang</a></div>
 
-            <div fallback-for="empty">
-              <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tag-x"></use></svg></p>
-              <p>This note has no tags.</p>
-            </div>
-          </div>
-        </section>
-      </nav>
-    </aside>
+        <div fallback-for="empty">
+          <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tag-x"></use></svg></p>
+          <p>This note has no tags.</p>
+        </div>
+      </div>
+    </section>
+  </nav>
 
-    <menu
-      id="notemenu"
-      popover
-      style="position-anchor: --notemenu-anchor; position-area: bottom span-right;"
-    >
-      <li role="menuitem">Copy...</li>
+  <menu
+    id="notemenu"
+    popover
+    style="position-anchor: --notemenu-anchor; position-area: bottom span-right;"
+  >
+    <li role="menuitem">Copy...</li>
+    <li role="menuitem">
+      <x-copybutton label="Title" value="My Guide"></x-copybutton>
+    </li>
+    <li role="menuitem">
+      <x-copybutton label="Slug" value="my-guide"></x-copybutton>
+    </li>
+    
       <li role="menuitem">
-        <x-copybutton label="Title" value="My Guide"></x-copybutton>
+        <x-copybutton label="Markdown" valuefrom="clientState.NoteRaw"></x-copybutton>
       </li>
       <li role="menuitem">
-        <x-copybutton label="Slug" value="my-guide"></x-copybutton>
+        <x-copybutton label="Rich text" valuefrom="note"></x-copybutton>
       </li>
-      
-        <li role="menuitem">
-          <x-copybutton label="Markdown" valuefrom="clientState.NoteRaw"></x-copybutton>
-        </li>
-        <li role="menuitem">
-          <x-copybutton label="Rich text" valuefrom="note"></x-copybutton>
-        </li>
-      
-    </menu>
-
-    <script id="clientState.NoteRaw" type="application/json">"# My Guide #golang\n\nSome helpful content.\n"</script>
-  </x-noteview>
-
-    </main>
+    
+  </menu>
+</aside>
   </div>
 
 
@@ -226,6 +224,9 @@
 
   </body>
 </html>
+
+
+
 
 
 

@@ -1,38 +1,72 @@
 @scope (.layout) to (:is(aside, main) > *) {
   :scope {
-    display: flex;
-    flex-direction: column;
+    align-items: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
 
     @media (width >= 640px) {
-      align-items: flex-start;
-      flex-direction: row;
+      column-gap: 2rem;
+      grid-template-columns: 16rem minmax(0, 1fr);
       min-height: 100dvh;
+      padding-inline: 1rem;
+    }
+
+    @media (width >= calc(640px + 21rem)) {
+      &:has(> main + aside:not(:empty)) {
+        grid-template-columns: 16rem minmax(0, 1fr) 16rem;
+      }
     }
   }
 
   main {
     container-type: inline-size;
-    flex: 1;
-    min-width: 0;
     padding-inline: 1rem;
 
     @media (width >= 640px) {
       align-self: stretch;
-      padding-right: 2rem;
+      grid-column: 2;
+      padding-inline: 0;
     }
   }
 
-  aside {
+  :scope > aside:first-child {
     container-type: inline-size;
-    flex: none;
     padding: 1rem;
 
     @media (width >= 640px) {
+      grid-row: span 2;
       height: 100dvh;
-      overflow: auto;
+      padding-inline: 0;
       position: sticky;
       top: 0;
-      width: 18rem;
+    }
+  }
+
+  main + aside {
+    border: 0px solid var(--c-border);
+    border-top-width: var(--border-width);
+    margin-inline: 1rem;
+    padding-block: 2rem;
+
+    &:empty {
+      display: none;
+    }
+
+    @media (width >= 640px) {
+      grid-column: 2;
+      margin-inline: 0;
+    }
+
+    @media (width >= calc(640px + 21rem)) {
+      border-left-width: var(--border-width);
+      border-top-width: 0px;
+      grid-column: 3;
+      grid-row: 1;
+      height: 100dvh;
+      overflow: auto;
+      padding-inline: 1rem;
+      position: sticky;
+      top: 0;
     }
   }
 }
