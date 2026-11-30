@@ -91,18 +91,16 @@
 
         <section>
           <div class="caps-h">Tags</div>
-          <div>
-            <div has-fallback>
-              <div class="tags">
-                {{- range .Data.Note.Tags.Values -}}
-                  <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
-                {{- end -}}
-              </div>
+          <div has-fallback>
+            <div class="tags">
+              {{- range .Data.Note.Tags.Values -}}
+                <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
+              {{- end -}}
+            </div>
 
-              <div fallback-for="empty">
-                <p>{{ icon "tag-x" }}</p>
-                <p>This note has no tags.</p>
-              </div>
+            <div fallback-for="empty">
+              <p>{{ icon "tag-x" }}</p>
+              <p>This note has no tags.</p>
             </div>
           </div>
         </section>

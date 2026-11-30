@@ -49,7 +49,9 @@
 
       <script type="application/json" id="clientState.SearchMatches">{{ .Data.Matches }}</script>
     {{ else }}
-      <h2 class="caps-h">Recent searches</h2>
+      <div class="results-heading">
+        <h2 class="caps-h">Recent searches</h2>
+      </div>
       <x-recentsearches></x-recentsearches>
     {{ end }}
   </x-searchview>

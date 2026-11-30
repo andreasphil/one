@@ -20,19 +20,14 @@
 
   :is(output, h2) {
     all: unset;
-    display: block;
-    margin-bottom: 0.75rem;
   }
 
   .results-heading {
+    all: unset;
     align-items: center;
     display: flex;
     gap: 0.25rem;
-    margin-bottom: 0.75rem;
-
-    > :is(output, h2) {
-      margin-bottom: 0;
-    }
+    margin-bottom: 1rem;
 
     > form {
       margin-block: -0.375rem;
