@@ -98,13 +98,12 @@ func mapToTags(n []note.Note) []string {
 
 // Should mirror SavedLink in static/scripts/lib/types.ts.
 type savedLink struct {
-	Kind    config.Kind
-	Title   string
-	URL     string
-	Current bool
+	Kind  config.Kind
+	Title string
+	URL   string
 }
 
-func mapToSavedLinks(saved []config.Saved, notes []note.Note, current config.Saved) []savedLink {
+func mapToSavedLinks(saved []config.Saved, notes []note.Note) []savedLink {
 	m := make([]savedLink, 0, len(saved))
 
 	for _, s := range saved {
@@ -118,7 +117,7 @@ func mapToSavedLinks(saved []config.Saved, notes []note.Note, current config.Sav
 			title = n.Title
 		}
 
-		m = append(m, savedLink{Kind: s.Kind, Title: title, URL: savedURL(s), Current: s == current})
+		m = append(m, savedLink{Kind: s.Kind, Title: title, URL: savedURL(s)})
 	}
 
 	slices.SortStableFunc(m, func(a, b savedLink) int {

@@ -19,5 +19,4 @@ export type SavedLink = {
   Kind: "note" | "tag" | "search";
   Title: string;
   URL: string;
-  Current: boolean;
 };

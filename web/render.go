@@ -75,7 +75,7 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		data.NotesMeta = mapToNoteMeta(note.Flat(notes))
 		data.RecentNotes = data.NotesMeta[:min(recentNotesLimit, len(data.NotesMeta))]
 		data.Tags = mapToTags(notes)
-		data.Saved = mapToSavedLinks(cfg.Saved, notes, data.Saveable)
+		data.Saved = mapToSavedLinks(cfg.Saved, notes)
 		data.IsSaved = cfg.IsSaved(data.Saveable)
 
 		var buf bytes.Buffer

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"regexp"
 	"strings"
 	"testing"
 
@@ -52,15 +51,6 @@ func (f *fakeConfigStore) Config() config.Config { return f.config }
 func (f *fakeConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
 	f.config = update(f.config)
 	return nil
-}
-
-func assertCurrentSavedLink(t *testing.T, nav, href, title string) {
-	t.Helper()
-
-	link := regexp.MustCompile(`href="` + regexp.QuoteMeta(href) + `"\s+title="` + regexp.QuoteMeta(title) + `"\s+aria-current="page"`)
-	if !link.MatchString(nav) {
-		t.Errorf("saved link %q is not marked as the current page:\n%s", title, nav)
-	}
 }
 
 func newSavedTestRouter(t *testing.T, saved ...config.Saved) (http.Handler, *fakeConfigStore) {
@@ -134,7 +124,7 @@ func TestSavedSkipsNotesThatNoLongerExist(t *testing.T) {
 	}
 }
 
-func TestSavedMarksCurrentPageInSidebar(t *testing.T) {
+func TestSavedDoesNotMarkCurrentPageInSidebar(t *testing.T) {
 	router, _ := newSavedTestRouter(t,
 		config.Saved{Kind: config.KindSearch, Value: "milk"},
 		config.Saved{Kind: config.KindTag, Value: "books"},
@@ -142,10 +132,8 @@ func TestSavedMarksCurrentPageInSidebar(t *testing.T) {
 
 	nav := navOf(t, get(t, router, "/search/?query=milk").Body.String())
 
-	assertCurrentSavedLink(t, nav, "/search/?query=milk", "milk")
-
-	if n := strings.Count(nav, `aria-current="page"`); n != 2 {
-		t.Errorf("active nav entries = %d, want 2 (search link and saved search)", n)
+	if n := strings.Count(nav, `aria-current="page"`); n != 1 {
+		t.Errorf("active nav entries = %d, want 1 (only the search link)", n)
 	}
 }
 
@@ -155,7 +143,6 @@ func TestSavedSearchIsRecognizedDespiteSurroundingSpaces(t *testing.T) {
 	body := get(t, router, "/search/?query=milk%20").Body.String()
 
 	assertContainsAll(t, mainOf(t, body), `aria-pressed="true"`, `name="value" value="milk"`)
-	assertCurrentSavedLink(t, navOf(t, body), "/search/?query=milk", "milk")
 }
 
 func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {

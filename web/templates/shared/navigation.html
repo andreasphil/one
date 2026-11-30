@@ -54,11 +54,7 @@
     {{ else }}
       {{ range .Saved }}
         <li>
-          <a
-            href="{{ .URL }}"
-            title="{{ .Title }}"
-            {{ if .Current }}aria-current="page"{{ end }}
-          >
+          <a href="{{ .URL }}" title="{{ .Title }}">
             {{ if eq .Kind "note" }}
               {{ icon "sticky-note" }}
             {{ else if eq .Kind "tag" }}
