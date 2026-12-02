@@ -38,7 +38,10 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		panic(err)
 	}
 
+	var hasAside bool
+
 	helpers := template.FuncMap{
+		"hasAside":   func() bool { return hasAside },
 		"hasPrefix":  strings.HasPrefix,
 		"icon":       icons.icon,
 		"iconSprite": func() template.HTML { return icons.sprite },
@@ -66,6 +69,7 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 	t := template.Must(template.New("").Funcs(helpers).ParseFS(templatesFS, "templates/shared/*.html"))
 	template.Must(t.ParseFS(templatesFS, "templates/components/*.html"))
 	template.Must(t.ParseFS(templatesFS, fmt.Sprintf("templates/%v", name)))
+	hasAside = hasContent(t, "aside")
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
 		notes := provider.Notes()
@@ -86,4 +90,9 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 
 		return err
 	}
+}
+
+func hasContent(t *template.Template, name string) bool {
+	tmpl := t.Lookup(name)
+	return tmpl != nil && tmpl.Tree != nil && len(tmpl.Tree.Root.Nodes) > 0
 }

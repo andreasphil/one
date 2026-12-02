@@ -12,7 +12,7 @@
     }
 
     @media (width >= calc(640px + 21rem)) {
-      &:has(> main + aside:not(:empty)) {
+      &[data-has-aside] {
         grid-template-columns: 16rem minmax(0, 1fr) 16rem;
       }
     }
