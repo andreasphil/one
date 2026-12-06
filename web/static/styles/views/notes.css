@@ -1,5 +1,6 @@
-@scope (.notes-view) {
+@scope (x-notesview) {
   :scope {
+    display: block;
     margin-inline: auto;
     max-width: 80rem;
     padding-block: var(--main-section-spacing-y);
@@ -25,5 +26,10 @@
     @supports (display: grid-lanes) {
       display: grid-lanes;
     }
+  }
+
+  :scope[data-lanes-fallback] ul {
+    align-items: start;
+    grid-auto-rows: auto;
   }
 }

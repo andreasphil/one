@@ -4,7 +4,7 @@
 {{ end }}
 
 {{ define "content" }}
-  <div class="notes-view" data-has-fallback="{{ if not .Data.Notes }}empty{{ end }}">
+  <x-notesview data-has-fallback="{{ if not .Data.Notes }}empty{{ end }}">
     <div>
       <h1>{{ len .Data.Notes }} notes</h1>
       <ul>
@@ -30,5 +30,5 @@
       <p>{{ icon "sticker" }}</p>
       <p>Welcome!</p>
     </div>
-  </div>
+  </x-notesview>
 {{ end }}
