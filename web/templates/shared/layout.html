@@ -5,7 +5,7 @@
 {{ define "aside" }}{{ end }}
 
 {{ define "page" }}
-  <div class="layout"{{ if hasAside }} data-has-aside{{ end }}>
+  <div class="layout" {{ if hasAside }}data-has-aside{{ end }}>
     <aside>
       {{ template "sidebar" . }}
     </aside>
