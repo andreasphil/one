@@ -5,7 +5,7 @@
 
   <ul>
     <li>
-      <button variant="muted" commandfor="cmd" command="--open">
+      <button data-variant="muted" commandfor="cmd" command="--open">
         {{ icon "command" }}
         Go to anything
       </button>
@@ -46,7 +46,7 @@
     <li class="caps-h">Saved</li>
     {{ if not .Saved }}
       <li>
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p>{{ icon "star" }}</p>
           <p>Nothing saved yet.</p>
         </div>

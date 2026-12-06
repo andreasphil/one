@@ -117,13 +117,13 @@ export class CopyButton extends BaseElement {
     }
 
     if (state.variant !== undefined) {
-      if (state.variant) this.#element.setAttribute("variant", state.variant);
-      else this.#element.removeAttribute("variant");
+      if (state.variant) this.#element.setAttribute("data-variant", state.variant);
+      else this.#element.removeAttribute("data-variant");
     }
 
     if (state.size !== undefined) {
-      if (state.size) this.#element.setAttribute("size", state.size);
-      else this.#element.removeAttribute("size");
+      if (state.size) this.#element.setAttribute("data-size", state.size);
+      else this.#element.removeAttribute("data-size");
     }
 
     if (state.didCopy !== undefined) {

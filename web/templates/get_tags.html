@@ -5,7 +5,7 @@
 
 {{ define "content" }}
   <x-tagsview>
-    <div has-fallback="{{ if not .Tags }}empty{{ end }}">
+    <div data-has-fallback="{{ if not .Tags }}empty{{ end }}">
       <div>
         <h1>{{ len .Tags }} tags</h1>
         <ul>
@@ -23,7 +23,7 @@
         </ul>
       </div>
 
-      <div fallback-for="empty">
+      <div data-fallback-for="empty">
         <p>{{ icon "tag-x" }}</p>
         <p>No tags.</p>
       </div>
@@ -40,9 +40,9 @@
 
       <x-stickytitle for="results"></x-stickytitle>
 
-      <div has-fallback>
+      <div data-has-fallback>
         {{ template "search_results.html" .Data.Results }}
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p>{{ icon "search" }}</p>
           <p>No search results.</p>
         </div>

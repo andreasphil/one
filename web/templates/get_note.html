@@ -16,7 +16,7 @@
       {{ if .Data.Note.Content }}
         {{- .Data.HTML -}}
       {{ else }}
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p>{{ icon "ghost" }}</p>
           <p>This note has no text.</p>
         </div>
@@ -60,7 +60,7 @@
           command="toggle-popover"
           data-focuskey="t"
           style="anchor-name: --notemenu-anchor"
-          variant="muted"
+          data-variant="muted"
         >
           {{ icon "pencil-ruler" }}
           Tools
@@ -93,14 +93,14 @@
 
     <section>
       <div class="caps-h">Tags</div>
-      <div has-fallback>
+      <div data-has-fallback>
         <div class="tags">
           {{- range .Data.Note.Tags.Values -}}
             <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
           {{- end -}}
         </div>
 
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p>{{ icon "tag-x" }}</p>
           <p>This note has no tags.</p>
         </div>

@@ -59,7 +59,7 @@ func TestGetTagsWithNoTagsShowsFallback(t *testing.T) {
 	}
 
 	assertContainsAll(t, contentOf(t, rec.Body.String()),
-		`has-fallback="empty"`,
+		`data-has-fallback="empty"`,
 		"0 tags",
 		"No tags.",
 	)

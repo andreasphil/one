@@ -46,7 +46,7 @@ export class RecentSearches extends BaseElement {
   }
 
   render() {
-    this.#fallback.setAttribute("fallback-for", "empty");
+    this.#fallback.setAttribute("data-fallback-for", "empty");
 
     const fallbackIcon = document.createElement("p");
     fallbackIcon.append(icon("search"));
@@ -69,8 +69,8 @@ export class RecentSearches extends BaseElement {
 
         const button = document.createElement("button");
         button.setAttribute("type", "button");
-        button.setAttribute("variant", "muted");
-        button.setAttribute("size", "small");
+        button.setAttribute("data-variant", "muted");
+        button.setAttribute("data-size", "small");
         button.dataset.query = i;
         button.append(icon("x"));
 

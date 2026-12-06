@@ -39,7 +39,7 @@
 
   <ul>
     <li>
-      <button variant="muted" commandfor="cmd" command="--open">
+      <button data-variant="muted" commandfor="cmd" command="--open">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-command"></use></svg>
         Go to anything
       </button>
@@ -80,7 +80,7 @@
     <li class="caps-h">Saved</li>
     
       <li>
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"></use></svg></p>
           <p>Nothing saved yet.</p>
         </div>
@@ -164,7 +164,7 @@
     <main>
       
   <x-tagsview>
-    <div has-fallback="">
+    <div data-has-fallback="">
       <div>
         <h1>3 tags</h1>
         <ul>
@@ -202,7 +202,7 @@
         </ul>
       </div>
 
-      <div fallback-for="empty">
+      <div data-fallback-for="empty">
         <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tag-x"></use></svg></p>
         <p>No tags.</p>
       </div>
@@ -224,8 +224,8 @@
     <button
       type="submit"
       class="save-button"
-      variant="ghost"
-      size="small"
+      data-variant="ghost"
+      data-size="small"
       aria-pressed="false"
       data-focuskey="s"
       data-tooltip="Save"
@@ -240,10 +240,10 @@
 
       <x-stickytitle for="results"></x-stickytitle>
 
-      <div has-fallback>
+      <div data-has-fallback>
         <ul id="results" class="search-results"></ul>
 
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"></use></svg></p>
           <p>No search results.</p>
         </div>

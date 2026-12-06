@@ -20,7 +20,7 @@
     </form>
 
     {{ if .Data.Error }}
-      <div fallback-for="error">
+      <div data-fallback-for="error">
         <p>{{ icon "circle-x" }}</p>
         <p>
           Something's wrong with this search.<br /><span class="color-variant"
@@ -39,9 +39,9 @@
 
       <x-stickytitle for="results"></x-stickytitle>
 
-      <div has-fallback>
+      <div data-has-fallback>
         {{ template "search_results.html" .Data.Results }}
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p>{{ icon "search" }}</p>
           <p>No search results.</p>
         </div>

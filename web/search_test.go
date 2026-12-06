@@ -238,7 +238,7 @@ func TestGetSearchShowsInvalidQuery(t *testing.T) {
 	body := rec.Body.String()
 
 	assertContainsAll(t, body,
-		`fallback-for="error"`,
+		`data-fallback-for="error"`,
 		"Something's wrong with this search.",
 		"invalid query: unclosed quote at 0",
 		`value="&#34;milk"`,

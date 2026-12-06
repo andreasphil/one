@@ -67,7 +67,7 @@ func TestSavedShowsFallbackWhenEmpty(t *testing.T) {
 
 	nav := navOf(t, get(t, router, "/notes/").Body.String())
 
-	assertContainsAll(t, nav, "Saved", `fallback-for="empty"`, "Nothing saved yet.")
+	assertContainsAll(t, nav, "Saved", `data-fallback-for="empty"`, "Nothing saved yet.")
 }
 
 func TestSavedListsItemsInSidebar(t *testing.T) {

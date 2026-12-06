@@ -84,7 +84,7 @@ menu {
 }
 
 button:has(svg + .visually-hidden) {
-  &[size="small"] {
+  &[data-size="small"] {
     padding-inline: 0.375rem;
   }
 }

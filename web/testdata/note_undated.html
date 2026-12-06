@@ -39,7 +39,7 @@
 
   <ul>
     <li>
-      <button variant="muted" commandfor="cmd" command="--open">
+      <button data-variant="muted" commandfor="cmd" command="--open">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-command"></use></svg>
         Go to anything
       </button>
@@ -80,7 +80,7 @@
     <li class="caps-h">Saved</li>
     
       <li>
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-star"></use></svg></p>
           <p>Nothing saved yet.</p>
         </div>
@@ -150,7 +150,7 @@
     <button
       type="submit"
       class="save-button"
-      variant="muted"
+      data-variant="muted"
       aria-pressed="false"
       data-focuskey="s"
     >
@@ -167,7 +167,7 @@
           command="toggle-popover"
           data-focuskey="t"
           style="anchor-name: --notemenu-anchor"
-          variant="muted"
+          data-variant="muted"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pencil-ruler"></use></svg>
           Tools
@@ -175,10 +175,10 @@
       </li>
     </ul><section>
       <div class="caps-h">Tags</div>
-      <div has-fallback>
+      <div data-has-fallback>
         <div class="tags"><a class="tag" href="/tags/golang/">golang</a></div>
 
-        <div fallback-for="empty">
+        <div data-fallback-for="empty">
           <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tag-x"></use></svg></p>
           <p>This note has no tags.</p>
         </div>
