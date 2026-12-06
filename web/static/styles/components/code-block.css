@@ -37,7 +37,7 @@
   }
 }
 
-[data-syntax-theme] pre:has(code) {
+pre:has(code) {
   background-color: var(--c-surface-variant-bg);
   color: var(--c-surface-variant-fg);
 }
