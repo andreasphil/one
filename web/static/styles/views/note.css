@@ -7,12 +7,9 @@
     &[maximized] {
       inset: 0;
       overflow: auto;
+      padding-inline: 1rem;
       position: fixed;
       z-index: 1;
-
-      @container (width >= 640px) {
-        padding-right: 2rem;
-      }
     }
   }
 
