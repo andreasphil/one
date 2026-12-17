@@ -104,4 +104,19 @@ button:has(svg + .visually-hidden) {
     font-family: var(--font-family-display);
     font-style: italic;
   }
+
+  dd {
+    padding-left: 0;
+  }
+
+  dl:has(> dt:only-of-type):has(> dd:only-of-type) {
+    > :is(dt, dd) {
+      display: inline;
+    }
+
+    > dd::before {
+      color: var(--c-fg-variant);
+      content: "• ";
+    }
+  }
 }

@@ -466,6 +466,25 @@ Walter arrived nervous, left significantly less nervous. Highlights:
 
 #constantine
 
+# Muppet Theater Glossary
+
+Quick reference for new hires, compiled by Scooter. #backstage
+
+Balcony
+: Where Statler and Waldorf sit. Avoid eye contact.
+
+Everything else:
+
+Green Room
+: Where performers wait before going on stage
+
+The Cannon
+: Gonzo's stunt equipment, see [[Gonzo's Cannon Stunt Notes]]
+: Also what Gonzo calls his morning coffee
+
+Bork
+: A unit of measurement in the Swedish Chef's kitchen
+
 # Muppet Theater Ticket Sales Report
 
 ## Weekly Summary
