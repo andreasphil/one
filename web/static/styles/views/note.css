@@ -2,7 +2,7 @@
   :scope {
     background: var(--c-bg);
     display: block;
-    padding-block: var(--main-section-spacing-y);
+    padding-block: var(--main-section-spacing-top) var(--main-section-spacing-bottom);
 
     &[maximized] {
       inset: 0;

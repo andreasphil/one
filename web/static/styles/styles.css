@@ -48,7 +48,8 @@
   --highlight-500: var(--c-highlight);
 
   --font-family-display: Georgia, serif;
-  --main-section-spacing-y: calc(3rem + 1rem * progress(100dvw, 90rem, 120rem));
+  --main-section-spacing-top: 1.75rem;
+  --main-section-spacing-bottom: 4rem;
 }
 
 h1 {

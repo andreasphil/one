@@ -3,7 +3,7 @@
     display: block;
     margin-inline: auto;
     max-width: 56rem;
-    padding-block: var(--main-section-spacing-y);
+    padding-block: var(--main-section-spacing-top) var(--main-section-spacing-bottom);
   }
 
   h1 {
