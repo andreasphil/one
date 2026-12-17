@@ -113,6 +113,15 @@
     popover
     style="position-anchor: --notemenu-anchor; position-area: bottom span-right;"
   >
+    {{ if .Data.Note.Content }}
+      <li role="menuitem">
+        <x-sharebutton
+          sharetitle="{{ .Data.Note.Title }}"
+          filename="{{ .Data.Note.Slug }}.md"
+          valuefrom="clientState.NoteRaw"
+        ></x-sharebutton>
+      </li>
+    {{ end }}
     <li role="menuitem">Copy...</li>
     <li role="menuitem">
       <x-copybutton label="Title" value="{{ .Data.Note.Title }}"></x-copybutton>

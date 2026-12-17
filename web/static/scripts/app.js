@@ -1,5 +1,6 @@
 import { CopyButton } from "./components/copyButton.js";
 import { RecentSearches } from "./components/recentSearches.js";
+import { ShareButton } from "./components/shareButton.js";
 import { StickyTitle } from "./components/stickyTitle.js";
 import { init as initCopyCodeBlock } from "./features/copyCodeBlock.js";
 import { init as initFocusKey } from "./features/focusKey.js";
@@ -11,6 +12,7 @@ import { TagsView } from "./pages/tags.js";
 
 CopyButton.define();
 RecentSearches.define();
+ShareButton.define();
 StickyTitle.define();
 
 NoteView.define();
