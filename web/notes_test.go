@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 	"github.com/andreasphil/one/web"
 	"github.com/google/go-cmp/cmp"
@@ -20,6 +21,15 @@ var update = flag.Bool("update", false, "update the golden files in testdata/")
 type fakeNotesProvider []note.Note
 
 func (f fakeNotesProvider) Notes() []note.Note { return f }
+
+type fakeConfigStore struct{ config config.Config }
+
+func (f *fakeConfigStore) Config() config.Config { return f.config }
+
+func (f *fakeConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
+	f.config = update(f.config)
+	return nil
+}
 
 func parseNotes(t *testing.T, markdown string) []note.Note {
 	t.Helper()
@@ -36,7 +46,7 @@ func newTestRouter(t *testing.T, markdown string) (http.Handler, []note.Note) {
 	t.Helper()
 
 	notes := parseNotes(t, markdown)
-	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(notes)})
+	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(notes), Config: &fakeConfigStore{}})
 
 	return router, notes
 }

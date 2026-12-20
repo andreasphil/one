@@ -34,9 +34,6 @@ func NewRouter(args RouterArgs) http.Handler {
 	}
 
 	store := args.Config
-	if store == nil {
-		store = &memoryConfigStore{}
-	}
 
 	router := http.NewServeMux()
 

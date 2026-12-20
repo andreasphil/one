@@ -5,7 +5,6 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
-	"sync"
 
 	"github.com/andreasphil/one/lib/config"
 )
@@ -13,26 +12,6 @@ import (
 type ConfigStore interface {
 	Config() config.Config
 	UpdateConfig(update func(config.Config) config.Config) error
-}
-
-type memoryConfigStore struct {
-	mu     sync.Mutex
-	config config.Config
-}
-
-func (s *memoryConfigStore) Config() config.Config {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	return s.config
-}
-
-func (s *memoryConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	s.config = update(s.config)
-	return nil
 }
 
 func postSaved(store ConfigStore) handler {

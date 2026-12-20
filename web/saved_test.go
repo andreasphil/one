@@ -44,15 +44,6 @@ func navOf(t *testing.T, body string) string {
 	return body[start:end]
 }
 
-type fakeConfigStore struct{ config config.Config }
-
-func (f *fakeConfigStore) Config() config.Config { return f.config }
-
-func (f *fakeConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
-	f.config = update(f.config)
-	return nil
-}
-
 func newSavedTestRouter(t *testing.T, saved ...config.Saved) (http.Handler, *fakeConfigStore) {
 	t.Helper()
 
@@ -237,16 +228,6 @@ func TestSaveRejectsCrossOriginRequests(t *testing.T) {
 	if len(store.config.Saved) != 0 {
 		t.Errorf("config changed, want it untouched: %+v", store.config)
 	}
-}
-
-func TestSaveWithoutConfigStoreKeepsItemsInMemory(t *testing.T) {
-	router, _ := newTestRouter(t, tagNotes)
-
-	save(t, router, "tag", "books", true)
-
-	nav := navOf(t, get(t, router, "/notes/").Body.String())
-
-	assertContainsAll(t, nav, `href="/tags/books/"`)
 }
 
 func TestNoteShowsSaveButtonWithLabel(t *testing.T) {
