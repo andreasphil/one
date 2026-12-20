@@ -43,7 +43,7 @@ export class StickyTitle extends BaseElement {
   }
 
   render() {
-    this.#pill.classList.add("pill", "glass");
+    this.#pill.classList.add("pill");
     this.#pill.setAttribute("aria-hidden", "true");
   }
 
