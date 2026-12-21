@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Runs `one web` as a background service on macOS using launchd.
+#
+# Usage: onectl <install|uninstall|restart|status|logs>
+
+set -euo pipefail
+
+LABEL="com.andreasphil.one"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+LOG="$HOME/Library/Logs/one.log"
+DOMAIN="gui/$(id -u)"
+
+# Asks a question with a default answer, prints the answer.
+ask() {
+  local prompt="$1" default="$2" answer
+  read -r -p "$prompt [$default]: " answer
+  echo "${answer:-$default}"
+}
+
+# Expands a leading ~ and turns the path into an absolute one.
+abspath() {
+  local p="${1/#\~/$HOME}"
+  case "$p" in
+    /*) echo "$p" ;;
+    *) echo "$PWD/$p" ;;
+  esac
+}
+
+# Escapes characters that would break the plist XML.
+xml() {
+  local s="${1//&/&amp;}"
+  s="${s//</&lt;}"
+  echo "${s//>/&gt;}"
+}
+
+is_loaded() {
+  launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1
+}
+
+cmd_install() {
+  local default_bin default_path oxfmt_bin bin input port path
+
+  default_bin="$(command -v one || echo "$HOME/go/bin/one")"
+  bin="$(abspath "$(ask "Path to the one binary" "$default_bin")")"
+  [[ -x "$bin" ]] || { echo "Not an executable: $bin" >&2; exit 1; }
+
+  input="$(abspath "$(ask "Path to your notes file" "$HOME/one.md")")"
+  [[ -f "$input" ]] || echo "Warning: $input doesn't exist yet." >&2
+
+  port="$(ask "Port" "1111")"
+
+  # launchd starts with a minimal PATH, so oxfmt (needed for formatting)
+  # wouldn't be found without this.
+  default_path="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+  if oxfmt_bin="$(command -v oxfmt)"; then
+    default_path="$(dirname "$oxfmt_bin"):$default_path"
+  else
+    echo "Note: oxfmt isn't in your PATH, formatting won't work until it is." >&2
+  fi
+  path="$(ask "PATH for the service (must include oxfmt)" "$default_path")"
+
+  if is_loaded; then
+    launchctl bootout "$DOMAIN/$LABEL"
+  fi
+
+  mkdir -p "$(dirname "$PLIST")" "$(dirname "$LOG")"
+  cat >"$PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$(xml "$bin")</string>
+    <string>web</string>
+    <string>--input</string>
+    <string>$(xml "$input")</string>
+    <string>--port</string>
+    <string>$(xml "$port")</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>$(xml "$path")</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>$(xml "$LOG")</string>
+  <key>StandardErrorPath</key>
+  <string>$(xml "$LOG")</string>
+</dict>
+</plist>
+EOF
+
+  launchctl bootstrap "$DOMAIN" "$PLIST"
+  echo "Installed. Running at http://localhost:$port (logs: $LOG)"
+}
+
+cmd_uninstall() {
+  if is_loaded; then
+    launchctl bootout "$DOMAIN/$LABEL"
+  fi
+  rm -f "$PLIST"
+  echo "Uninstalled. Logs left at $LOG."
+}
+
+cmd_restart() {
+  launchctl kickstart -k "$DOMAIN/$LABEL"
+  echo "Restarted."
+}
+
+cmd_status() {
+  if is_loaded; then
+    launchctl print "$DOMAIN/$LABEL" | grep -E '^\s*(state|pid|last exit code) ='
+  else
+    echo "Not installed."
+  fi
+}
+
+cmd_logs() {
+  tail -n 50 -f "$LOG"
+}
+
+case "${1:-}" in
+  install) cmd_install ;;
+  uninstall) cmd_uninstall ;;
+  restart) cmd_restart ;;
+  status) cmd_status ;;
+  logs) cmd_logs ;;
+  *)
+    echo "Usage: $(basename "$0") <install|uninstall|restart|status|logs>" >&2
+    exit 1
+    ;;
+esac

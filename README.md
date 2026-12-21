@@ -56,7 +56,9 @@ Images, videos, and other files go into an attachments folder next to the
 notes file: ![Whiteboard](./attachments/whiteboard.jpg)
 ````
 
-Run `one web --input <file>` to browse a notes file like this one in the browser. Run `one --help` to see everything else `one` can do, such as sorting, linting, and formatting notes from the command line.
+Run `one web --input <file>` to browse a notes file like this one in the browser. To keep the web UI running in the background on macOS, use [`scripts/onectl`](./scripts/onectl).
+
+Run `one --help` to see everything else `one` can do, such as sorting, linting, and formatting notes from the command line.
 
 ## Development
 
