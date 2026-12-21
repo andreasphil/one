@@ -28,6 +28,7 @@ type data[T any] struct {
 	Title    string
 	Saveable config.Saved
 	Data     T
+	Aside    template.HTML
 }
 
 type renderFunc[T any] func(http.ResponseWriter, *http.Request, data[T]) error
@@ -38,10 +39,7 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		panic(err)
 	}
 
-	var hasAside bool
-
 	helpers := template.FuncMap{
-		"hasAside":   func() bool { return hasAside },
 		"hasPrefix":  strings.HasPrefix,
 		"icon":       icons.icon,
 		"iconSprite": func() template.HTML { return icons.sprite },
@@ -69,7 +67,6 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 	t := template.Must(template.New("").Funcs(helpers).ParseFS(templatesFS, "templates/shared/*.html"))
 	template.Must(t.ParseFS(templatesFS, "templates/components/*.html"))
 	template.Must(t.ParseFS(templatesFS, fmt.Sprintf("templates/%v", name)))
-	hasAside = hasContent(t, "aside")
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
 		notes := provider.Notes()
@@ -82,6 +79,12 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		data.Saved = mapToSavedLinks(cfg.Saved, notes)
 		data.IsSaved = cfg.IsSaved(data.Saveable)
 
+		var aside bytes.Buffer
+		if err := t.ExecuteTemplate(&aside, "aside", data); err != nil {
+			return fmt.Errorf("failed to render aside template: %w", err)
+		}
+		data.Aside = template.HTML(strings.TrimSpace(aside.String()))
+
 		var buf bytes.Buffer
 		if err := t.ExecuteTemplate(&buf, name, data); err != nil {
 			return fmt.Errorf("failed to render page template: %w", err)
@@ -90,9 +93,4 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 
 		return err
 	}
-}
-
-func hasContent(t *template.Template, name string) bool {
-	tmpl := t.Lookup(name)
-	return tmpl != nil && tmpl.Tree != nil && len(tmpl.Tree.Root.Nodes) > 0
 }

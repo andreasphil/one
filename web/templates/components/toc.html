@@ -1,0 +1,14 @@
+<x-toc for="results">
+  <nav aria-label="Results">
+    <ul>
+      <li class="caps-h">On this page</li>
+      {{ range . }}
+        <li>
+          <a href="#result-{{ .Slug }}" title="{{ .Title }}">
+            <span class="clamp">{{ .Title }}</span>
+          </a>
+        </li>
+      {{ end }}
+    </ul>
+  </nav>
+</x-toc>

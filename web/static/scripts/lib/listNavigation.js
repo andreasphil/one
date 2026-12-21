@@ -6,19 +6,14 @@ function isInView(item) {
   return bottom > 0 && top < window.innerHeight;
 }
 
-/** True while a scroll triggered by select() is still in progress. */
-let navigating = false;
-let navigatingTimeout = 0;
-
 /**
- * The selected item, unless the user has scrolled it out of view. While a keyboard-triggered scroll
- * is running, positions are in flux, so the selection is trusted as is.
+ * The selected item, unless the user has scrolled it out of view.
  *
  * @param {string} selector
  */
 function getCurrent(selector) {
   const selected = document.querySelector(`${selector}:target`);
-  return selected && (navigating || isInView(selected)) ? selected : null;
+  return selected && isInView(selected) ? selected : null;
 }
 
 /**
@@ -30,28 +25,40 @@ function getRelative(selector, offset) {
   const current = getCurrent(selector);
   if (current) return items[items.indexOf(current) + offset];
 
-  // Items land at the scroll margin when navigated to, so that's the line
-  // between "above" and "visible". The pixel of slack absorbs rounding.
-  const line = (parseFloat(getComputedStyle(items[0] ?? document.body).scrollMarginTop) || 0) - 1;
-  const top = (/** @type {Element} */ item) =>
-    (item.querySelector(":scope > header") ?? item).getBoundingClientRect().top;
+  const line = getLine(items);
+  return offset > 0
+    ? items.find((i) => getTop(i) >= line)
+    : items.findLast((i) => getTop(i) < line);
+}
 
-  return offset > 0 ? items.find((i) => top(i) >= line) : items.findLast((i) => top(i) < line);
+/**
+ * Items land at the scroll margin when navigated to, so that's the line between "above" and
+ * "visible". The pixel of slack absorbs rounding.
+ *
+ * @param {Element[]} items
+ */
+function getLine(items) {
+  return (parseFloat(getComputedStyle(items[0] ?? document.body).scrollMarginTop) || 0) - 1;
+}
+
+/** @param {Element} item */
+function getTop(item) {
+  return (item.querySelector(":scope > header") ?? item).getBoundingClientRect().top;
+}
+
+/** @param {string} selector */
+export function getActive(selector) {
+  const current = getCurrent(selector);
+  if (current) return current;
+
+  const items = [...document.querySelectorAll(selector)];
+  const line = getLine(items);
+  return items.findLast((i) => getTop(i) <= line + 1) ?? items[0] ?? null;
 }
 
 /** @param {Element | undefined} item */
 function select(item) {
   if (!item) return;
-
-  navigating = true;
-  clearTimeout(navigatingTimeout);
-  const done = () => {
-    navigating = false;
-    clearTimeout(navigatingTimeout);
-  };
-  addEventListener("scrollend", done, { once: true });
-  navigatingTimeout = setTimeout(done, 600);
-
   location.replace(`#${item.id}`);
 }
 

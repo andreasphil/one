@@ -41,7 +41,3 @@
   background: var(--search-match-bg);
   color: var(--search-match-fg);
 }
-
-:is(html, main):has(.search-results) {
-  scroll-behavior: smooth;
-}

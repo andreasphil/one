@@ -85,18 +85,6 @@ export function init() {
       icon: icon("calendar"),
       action: newNavigationAction(`/notes/${new Date().toISOString().substring(0, 10)}/`),
     },
-
-    // Utils
-    {
-      id: "reveal-in-sidebar",
-      name: "Reveal in sidebar",
-      groupName: "App",
-      icon: icon("pipette"),
-      action: () => {
-        const current = document.querySelector('[aria-current="page"]');
-        current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      },
-    },
   ];
 
   register(...savedCommands, ...notesCommands, ...tagsCommands, ...commands);

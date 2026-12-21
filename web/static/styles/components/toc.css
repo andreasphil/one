@@ -1,0 +1,20 @@
+@scope (x-toc) {
+  :scope {
+    display: block;
+    position: relative;
+  }
+
+  .marker {
+    border-left: var(--border-width-large) solid var(--primary);
+    left: -1rem;
+    margin-top: 0.25rem;
+    position: absolute;
+    transition: top var(--transition);
+  }
+}
+
+@media (width < calc(640px + 21rem)) {
+  main + aside:has(> x-toc:only-child) {
+    display: none;
+  }
+}
