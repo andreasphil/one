@@ -37,8 +37,6 @@
         {{ template "save_button.html" (dict "Item" .Saveable "Saved" .IsSaved) }}
       </div>
 
-      <x-stickytitle for="results"></x-stickytitle>
-
       <div data-has-fallback>
         {{ template "search_results.html" .Data.Results }}
         <div data-fallback-for="empty">
@@ -55,4 +53,8 @@
       <x-recentsearches></x-recentsearches>
     {{ end }}
   </x-searchview>
+{{ end }}
+
+{{ define "aside" }}
+  {{ with .Data.Results }}{{ template "toc.html" . }}{{ end }}
 {{ end }}

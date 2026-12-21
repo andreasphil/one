@@ -23,7 +23,3 @@
     }
   }
 }
-
-:is(html, main):has(x-noteview) {
-  scroll-behavior: smooth;
-}

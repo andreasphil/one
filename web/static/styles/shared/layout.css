@@ -58,8 +58,8 @@
     }
 
     @media (width >= calc(640px + 21rem)) {
-      border-left-width: var(--border-width);
       border-top-width: 0px;
+      box-shadow: inset var(--border-width) 0 var(--c-border);
       grid-column: 3;
       grid-row: 1;
       height: 100dvh;
