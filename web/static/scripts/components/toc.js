@@ -78,9 +78,9 @@ export class Toc extends BaseElement {
 
   #update() {
     const active = this.for ? getActive(this.#selector) : null;
-    const link = active ? this.querySelector(`a[href="#${CSS.escape(active.id)}"]`) : null;
-
-    const next = link instanceof HTMLAnchorElement ? link : null;
+    const id = active?.id;
+    const links = [...this.querySelectorAll("a")];
+    const next = links.find((a) => decodeURIComponent(a.hash.slice(1)) === id) ?? null;
     if (next !== this.#current) this.#sync({ current: next });
   }
 
