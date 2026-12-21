@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs `one web` as a background service on macOS using launchd.
 #
-# Usage: one-service <install|uninstall|restart|status|logs>
+# Usage: onectl <install|uninstall|restart|status|logs>
 
 set -euo pipefail
 
