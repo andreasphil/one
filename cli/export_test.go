@@ -1,11 +1,11 @@
 package cli
 
 type (
-	FileNotesProvider = fileNotesProvider
-	FileConfigStore   = fileConfigStore
+	FileNotesProvider  = fileNotesProvider
+	FileConfigProvider = fileConfigProvider
 )
 
 var (
-	NewFileNotesProvider = newFileNotesProvider
-	NewFileConfigStore   = newFileConfigStore
+	NewFileNotesProvider  = newFileNotesProvider
+	NewFileConfigProvider = newFileConfigProvider
 )

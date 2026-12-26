@@ -13,16 +13,16 @@ type getTagData struct {
 	Tag     string
 }
 
-func getTags(provider NotesProvider, store ConfigStore) handler {
-	render := newRenderFunc[getTagData](provider, store, "get_tags.html")
+func getTags(provider NotesProvider, configProvider ConfigProvider) handler {
+	render := compileTemplate[getTagData](provider, configProvider, "get_tags.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		return render(w, r, data[getTagData]{Title: "Tags"})
 	}
 }
 
-func getTag(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
-	render := newRenderFunc[getTagData](provider, store, "get_tags.html")
+func getTag(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
+	render := compileTemplate[getTagData](provider, configProvider, "get_tags.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		tag := note.NewTag(r.PathValue("tag"))

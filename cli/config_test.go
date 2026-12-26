@@ -10,12 +10,12 @@ import (
 	"github.com/andreasphil/one/lib/config"
 )
 
-func TestFileConfigStoreUsesConfigNextToInput(t *testing.T) {
+func TestFileConfigProviderUsesConfigNextToInput(t *testing.T) {
 	dir := t.TempDir()
-	store := cli.NewFileConfigStore(filepath.Join(dir, "one.md"), io.Discard)
+	provider := cli.NewFileConfigProvider(filepath.Join(dir, "one.md"), io.Discard)
 
 	saved := config.Saved{Kind: config.KindTag, Value: "books"}
-	if err := store.UpdateConfig(func(c config.Config) config.Config { return c.WithSaved(saved) }); err != nil {
+	if err := provider.UpdateConfig(func(c config.Config) config.Config { return c.WithSaved(saved) }); err != nil {
 		t.Fatalf("UpdateConfig() error = %v", err)
 	}
 
@@ -23,30 +23,30 @@ func TestFileConfigStoreUsesConfigNextToInput(t *testing.T) {
 		t.Errorf("Stat(one.config.json) error = %v, want the config file to exist", err)
 	}
 
-	if !store.Config().IsSaved(saved) {
+	if !provider.Config().IsSaved(saved) {
 		t.Errorf("Config().IsSaved() = false, want true")
 	}
 }
 
-func TestFileConfigStoreWithMalformedFileIsEmpty(t *testing.T) {
+func TestFileConfigProviderWithMalformedFileIsEmpty(t *testing.T) {
 	dir := t.TempDir()
 	writeNotes(t, filepath.Join(dir, "one.config.json"), "{")
 
-	store := cli.NewFileConfigStore(filepath.Join(dir, "one.md"), io.Discard)
+	provider := cli.NewFileConfigProvider(filepath.Join(dir, "one.md"), io.Discard)
 
-	if got := store.Config(); len(got.Saved) != 0 {
+	if got := provider.Config(); len(got.Saved) != 0 {
 		t.Errorf("len(Saved) = %d, want 0", len(got.Saved))
 	}
 }
 
-func TestFileConfigStoreDoesNotOverwriteMalformedFile(t *testing.T) {
+func TestFileConfigProviderDoesNotOverwriteMalformedFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "one.config.json")
 	writeNotes(t, path, "{")
 
-	store := cli.NewFileConfigStore(filepath.Join(dir, "one.md"), io.Discard)
+	provider := cli.NewFileConfigProvider(filepath.Join(dir, "one.md"), io.Discard)
 
-	err := store.UpdateConfig(func(c config.Config) config.Config {
+	err := provider.UpdateConfig(func(c config.Config) config.Config {
 		return c.WithSaved(config.Saved{Kind: config.KindTag, Value: "books"})
 	})
 	if err == nil {

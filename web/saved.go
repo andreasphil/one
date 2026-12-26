@@ -9,12 +9,7 @@ import (
 	"github.com/andreasphil/one/lib/config"
 )
 
-type ConfigStore interface {
-	Config() config.Config
-	UpdateConfig(update func(config.Config) config.Config) error
-}
-
-func postSaved(store ConfigStore) handler {
+func postSaved(configProvider ConfigProvider) handler {
 	return func(w http.ResponseWriter, r *http.Request) error {
 		item := config.Saved{
 			Kind:  config.Kind(r.PostFormValue("kind")),
@@ -30,7 +25,7 @@ func postSaved(store ConfigStore) handler {
 			return httpStatusErrorf(http.StatusBadRequest, "invalid saved state %q", r.PostFormValue("saved"))
 		}
 
-		err = store.UpdateConfig(func(c config.Config) config.Config {
+		err = configProvider.UpdateConfig(func(c config.Config) config.Config {
 			if saved {
 				return c.WithSaved(item)
 			}

@@ -10,44 +10,44 @@ import (
 	"github.com/andreasphil/one/util"
 )
 
-type fileConfigStore struct {
+type fileConfigProvider struct {
 	path string
 	logw io.Writer
 
 	mu sync.Mutex
 }
 
-func newFileConfigStore(input string, logw io.Writer) *fileConfigStore {
+func newFileConfigProvider(input string, logw io.Writer) *fileConfigProvider {
 	path := filepath.Join(filepath.Dir(input), "one.config.json")
 	util.Debugf(logw, "using config at %v", path)
 
-	return &fileConfigStore{path: path, logw: logw}
+	return &fileConfigProvider{path: path, logw: logw}
 }
 
-func (s *fileConfigStore) Config() config.Config {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (p *fileConfigProvider) Config() config.Config {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 
-	c, err := config.Load(s.path)
+	c, err := config.Load(p.path)
 	if err != nil {
-		util.Warnf(s.logw, "failed to read %v, using empty config: %v", s.path, err)
+		util.Warnf(p.logw, "failed to read %v, using empty config: %v", p.path, err)
 		return config.Config{}
 	}
 
 	return c
 }
 
-func (s *fileConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (p *fileConfigProvider) UpdateConfig(update func(config.Config) config.Config) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
 
-	c, err := config.Load(s.path)
+	c, err := config.Load(p.path)
 	if err != nil {
-		return fmt.Errorf("failed to read %v: %w", s.path, err)
+		return fmt.Errorf("failed to read %v: %w", p.path, err)
 	}
 
-	if err := config.Write(s.path, update(c)); err != nil {
-		return fmt.Errorf("failed to write %v: %w", s.path, err)
+	if err := config.Write(p.path, update(c)); err != nil {
+		return fmt.Errorf("failed to write %v: %w", p.path, err)
 	}
 
 	return nil

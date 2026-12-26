@@ -44,13 +44,13 @@ func navOf(t *testing.T, body string) string {
 	return body[start:end]
 }
 
-func newSavedTestRouter(t *testing.T, saved ...config.Saved) (http.Handler, *fakeConfigStore) {
+func newSavedTestRouter(t *testing.T, saved ...config.Saved) (http.Handler, *fakeConfigProvider) {
 	t.Helper()
 
-	store := &fakeConfigStore{config: config.Config{Saved: saved}}
-	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(parseNotes(t, tagNotes)), Config: store})
+	provider := &fakeConfigProvider{config: config.Config{Saved: saved}}
+	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(parseNotes(t, tagNotes)), Config: provider})
 
-	return router, store
+	return router, provider
 }
 
 func TestSavedShowsFallbackWhenEmpty(t *testing.T) {
@@ -137,7 +137,7 @@ func TestSavedSearchIsRecognizedDespiteSurroundingSpaces(t *testing.T) {
 }
 
 func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
-	router, store := newSavedTestRouter(t)
+	router, provider := newSavedTestRouter(t)
 
 	rec := save(t, router, "tag", "groceries", true)
 
@@ -149,8 +149,8 @@ func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
 		t.Errorf("Location = %q, want %q", loc, "/tags/groceries/")
 	}
 
-	if !store.config.IsSaved(config.Saved{Kind: config.KindTag, Value: "groceries"}) {
-		t.Errorf("tag was not saved, config = %+v", store.config)
+	if !provider.config.IsSaved(config.Saved{Kind: config.KindTag, Value: "groceries"}) {
+		t.Errorf("tag was not saved, config = %+v", provider.config)
 	}
 
 	main := contentOf(t, get(t, router, "/tags/groceries/").Body.String())
@@ -164,7 +164,7 @@ func TestSaveTagRedirectsBackAndShowsItAsSaved(t *testing.T) {
 
 func TestUnsaveRemovesItem(t *testing.T) {
 	item := config.Saved{Kind: config.KindSearch, Value: "milk"}
-	router, store := newSavedTestRouter(t, item)
+	router, provider := newSavedTestRouter(t, item)
 
 	rec := save(t, router, "search", "milk", false)
 
@@ -176,8 +176,8 @@ func TestUnsaveRemovesItem(t *testing.T) {
 		t.Errorf("Location = %q, want %q", loc, "/search/?query=milk")
 	}
 
-	if store.config.IsSaved(item) {
-		t.Errorf("search is still saved, config = %+v", store.config)
+	if provider.config.IsSaved(item) {
+		t.Errorf("search is still saved, config = %+v", provider.config)
 	}
 }
 
@@ -196,7 +196,7 @@ func TestSaveRejectsInvalidItems(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			router, store := newSavedTestRouter(t)
+			router, provider := newSavedTestRouter(t)
 
 			rec := post(t, router, "/saved/", tc.form)
 
@@ -204,15 +204,15 @@ func TestSaveRejectsInvalidItems(t *testing.T) {
 				t.Errorf("status = %d, want %d", rec.Code, http.StatusBadRequest)
 			}
 
-			if len(store.config.Saved) != 0 {
-				t.Errorf("config changed, want it untouched: %+v", store.config)
+			if len(provider.config.Saved) != 0 {
+				t.Errorf("config changed, want it untouched: %+v", provider.config)
 			}
 		})
 	}
 }
 
 func TestSaveRejectsCrossOriginRequests(t *testing.T) {
-	router, store := newSavedTestRouter(t)
+	router, provider := newSavedTestRouter(t)
 
 	form := url.Values{"kind": {"tag"}, "value": {"books"}, "saved": {"true"}}
 	req := httptest.NewRequest(http.MethodPost, "/saved/", strings.NewReader(form.Encode()))
@@ -225,8 +225,8 @@ func TestSaveRejectsCrossOriginRequests(t *testing.T) {
 		t.Errorf("status = %d, want %d", rec.Code, http.StatusForbidden)
 	}
 
-	if len(store.config.Saved) != 0 {
-		t.Errorf("config changed, want it untouched: %+v", store.config)
+	if len(provider.config.Saved) != 0 {
+		t.Errorf("config changed, want it untouched: %+v", provider.config)
 	}
 }
 

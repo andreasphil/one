@@ -13,9 +13,28 @@ import (
 )
 
 //go:embed templates
-var templatesFS embed.FS
+var templates embed.FS
 
 const recentNotesLimit = 20
+
+func dict(values ...any) (map[string]any, error) {
+	if len(values)%2 != 0 {
+		return nil, fmt.Errorf("dict: odd number of arguments")
+	}
+
+	d := make(map[string]any, len(values)/2)
+
+	for i := 0; i < len(values); i += 2 {
+		key, ok := values[i].(string)
+		if !ok {
+			return nil, fmt.Errorf("dict: keys must be strings")
+		}
+
+		d[key] = values[i+1]
+	}
+
+	return d, nil
+}
 
 type data[T any] struct {
 	CurrentURL  string
@@ -31,10 +50,10 @@ type data[T any] struct {
 	Aside    template.HTML
 }
 
-type renderFunc[T any] func(http.ResponseWriter, *http.Request, data[T]) error
+type renderer[T any] func(http.ResponseWriter, *http.Request, data[T]) error
 
-func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string) renderFunc[T] {
-	icons, err := loadIcons(templatesFS, "templates/icons/*.svg")
+func compileTemplate[T any](provider NotesProvider, configProvider ConfigProvider, name string) renderer[T] {
+	icons, err := loadIcons(templates, "templates/icons/*.svg")
 	if err != nil {
 		panic(err)
 	}
@@ -43,34 +62,18 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		"hasPrefix":  strings.HasPrefix,
 		"icon":       icons.icon,
 		"iconSprite": func() template.HTML { return icons.sprite },
-
-		"dict": func(values ...any) (map[string]any, error) {
-			if len(values)%2 != 0 {
-				return nil, fmt.Errorf("dict: odd number of arguments")
-			}
-
-			d := make(map[string]any, len(values)/2)
-
-			for i := 0; i < len(values); i += 2 {
-				key, ok := values[i].(string)
-				if !ok {
-					return nil, fmt.Errorf("dict: keys must be strings")
-				}
-
-				d[key] = values[i+1]
-			}
-
-			return d, nil
-		},
+		"dict":       dict,
 	}
 
-	t := template.Must(template.New("").Funcs(helpers).ParseFS(templatesFS, "templates/shared/*.html"))
-	template.Must(t.ParseFS(templatesFS, "templates/components/*.html"))
-	template.Must(t.ParseFS(templatesFS, fmt.Sprintf("templates/%v", name)))
+	t := template.Must(template.New("").Funcs(helpers).ParseFS(templates,
+		"templates/shared/*.html",
+		"templates/components/*.html",
+		fmt.Sprintf("templates/%v", name)),
+	)
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
 		notes := provider.Notes()
-		cfg := store.Config()
+		cfg := configProvider.Config()
 
 		data.CurrentURL = r.URL.Path
 		data.NotesMeta = mapToNoteMeta(note.Flat(notes))
@@ -83,12 +86,14 @@ func newRenderFunc[T any](provider NotesProvider, store ConfigStore, name string
 		if err := t.ExecuteTemplate(&aside, "aside", data); err != nil {
 			return fmt.Errorf("failed to render aside template: %w", err)
 		}
+
 		data.Aside = template.HTML(strings.TrimSpace(aside.String()))
 
 		var buf bytes.Buffer
 		if err := t.ExecuteTemplate(&buf, name, data); err != nil {
 			return fmt.Errorf("failed to render page template: %w", err)
 		}
+
 		_, err := buf.WriteTo(w)
 
 		return err

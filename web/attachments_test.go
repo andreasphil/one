@@ -16,7 +16,7 @@ func TestGetAttachment(t *testing.T) {
 
 	router := web.NewRouter(web.RouterArgs{
 		Notes:       fakeNotesProvider(nil),
-		Config:      &fakeConfigStore{},
+		Config:      &fakeConfigProvider{},
 		Attachments: attachments,
 	})
 
@@ -52,7 +52,7 @@ func TestGetAttachment(t *testing.T) {
 }
 
 func TestGetAttachmentWithoutAttachments(t *testing.T) {
-	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(nil), Config: &fakeConfigStore{}})
+	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(nil), Config: &fakeConfigProvider{}})
 
 	if rec := get(t, router, "/attachments/cat.png"); rec.Code != http.StatusNotFound {
 		t.Errorf("status = %v, want %v", rec.Code, http.StatusNotFound)

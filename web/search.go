@@ -10,7 +10,7 @@ import (
 	"github.com/andreasphil/one/lib/search"
 )
 
-func getSearch(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
+func getSearch(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
 	type getSearchData struct {
 		Results []searchResult
 		Matches map[string][]search.Match
@@ -18,7 +18,7 @@ func getSearch(provider NotesProvider, store ConfigStore, renderer markdownRende
 		Error   string
 	}
 
-	render := newRenderFunc[getSearchData](provider, store, "get_search.html")
+	render := compileTemplate[getSearchData](provider, configProvider, "get_search.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		query := r.URL.Query().Get("query")

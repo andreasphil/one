@@ -22,11 +22,11 @@ type fakeNotesProvider []note.Note
 
 func (f fakeNotesProvider) Notes() []note.Note { return f }
 
-type fakeConfigStore struct{ config config.Config }
+type fakeConfigProvider struct{ config config.Config }
 
-func (f *fakeConfigStore) Config() config.Config { return f.config }
+func (f *fakeConfigProvider) Config() config.Config { return f.config }
 
-func (f *fakeConfigStore) UpdateConfig(update func(config.Config) config.Config) error {
+func (f *fakeConfigProvider) UpdateConfig(update func(config.Config) config.Config) error {
 	f.config = update(f.config)
 	return nil
 }
@@ -46,7 +46,7 @@ func newTestRouter(t *testing.T, markdown string) (http.Handler, []note.Note) {
 	t.Helper()
 
 	notes := parseNotes(t, markdown)
-	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(notes), Config: &fakeConfigStore{}})
+	router := web.NewRouter(web.RouterArgs{Notes: fakeNotesProvider(notes), Config: &fakeConfigProvider{}})
 
 	return router, notes
 }

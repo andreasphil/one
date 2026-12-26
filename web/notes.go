@@ -8,12 +8,12 @@ import (
 	"github.com/andreasphil/one/lib/note"
 )
 
-func getNotes(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
+func getNotes(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
 	type getNotesData struct {
 		Notes []noteCard
 	}
 
-	render := newRenderFunc[getNotesData](provider, store, "get_notes.html")
+	render := compileTemplate[getNotesData](provider, configProvider, "get_notes.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		notes := mapToNoteCards(note.Flat(provider.Notes()), renderer)
@@ -25,14 +25,14 @@ func getNotes(provider NotesProvider, store ConfigStore, renderer markdownRender
 	}
 }
 
-func getNote(provider NotesProvider, store ConfigStore, renderer markdownRenderer) handler {
+func getNote(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
 	type getNoteData struct {
 		Note        note.Note
 		HTML        template.HTML
 		Connections []note.Note
 	}
 
-	render := newRenderFunc[getNoteData](provider, store, "get_note.html")
+	render := compileTemplate[getNoteData](provider, configProvider, "get_note.html")
 
 	return func(w http.ResponseWriter, r *http.Request) error {
 		slug := r.PathValue("slug")
