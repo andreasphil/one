@@ -1,5 +1,6 @@
 import { BaseElement } from "../lib/baseElement.js";
 import { icon } from "../lib/icons.js";
+import { hydrate } from "../lib/ssr.js";
 
 /** @param {string | null} value */
 function plainTextItem(value) {
@@ -9,9 +10,7 @@ function plainTextItem(value) {
 /**
  * @typedef {object} CopyButtonState
  * @property {string | null} [label]
- * @property {string} [copiedMessage]
  * @property {boolean} [iconOnly]
- * @property {string | null} [variant]
  * @property {string | null} [size]
  * @property {boolean} [didCopy]
  */
@@ -37,16 +36,8 @@ export class CopyButton extends BaseElement {
     return this.getAttribute("valuefrom");
   }
 
-  get copiedMessage() {
-    return this.getAttribute("copiedmessage") ?? "Copied!";
-  }
-
   get iconOnly() {
     return this.hasAttribute("icononly");
-  }
-
-  get variant() {
-    return this.getAttribute("variant");
   }
 
   get size() {
@@ -66,9 +57,7 @@ export class CopyButton extends BaseElement {
 
     this.#sync({
       label: this.label,
-      copiedMessage: this.copiedMessage,
       iconOnly: this.iconOnly,
-      variant: this.variant,
       size: this.size,
       didCopy: false,
     });
@@ -95,6 +84,8 @@ export class CopyButton extends BaseElement {
     label.append(icon("copy"), this.#labelText);
     slot.append(label);
 
+    this.#copiedText.textContent = "Copied!";
+
     const copied = document.createElement("span");
     copied.classList.add("copied-message");
     copied.append(icon("check"), this.#copiedText);
@@ -107,18 +98,9 @@ export class CopyButton extends BaseElement {
       this.#labelText.textContent = state.label;
     }
 
-    if (state.copiedMessage !== undefined) {
-      this.#copiedText.textContent = state.copiedMessage;
-    }
-
     if (state.iconOnly !== undefined) {
       this.#labelText.classList.toggle("visually-hidden", state.iconOnly);
       this.#copiedText.classList.toggle("visually-hidden", state.iconOnly);
-    }
-
-    if (state.variant !== undefined) {
-      if (state.variant) this.#element.setAttribute("data-variant", state.variant);
-      else this.#element.removeAttribute("data-variant");
     }
 
     if (state.size !== undefined) {
@@ -153,12 +135,10 @@ export class CopyButton extends BaseElement {
 
     const source = document.getElementById(this.valueFrom);
     if (!source) throw new Error(`element with id ${this.valueFrom} does not exist`);
-    else if (source instanceof HTMLScriptElement) {
-      if (source.type !== "application/json") {
-        throw new Error(`script ${this.valueFrom} is not of type application/json`);
-      }
 
-      const value = JSON.parse(source.textContent);
+    if (source instanceof HTMLScriptElement) {
+      /** @type {unknown} */
+      const value = hydrate(this.valueFrom);
       if (typeof value !== "string") {
         throw new Error(`script ${this.valueFrom} does not contain a JSON string`);
       }
