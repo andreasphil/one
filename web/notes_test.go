@@ -330,6 +330,29 @@ func TestGetNoteLeavesCodeBlocksWithoutLanguageUnhighlighted(t *testing.T) {
 	assertContainsAll(t, rec.Body.String(), "<pre><code>func main() {}")
 }
 
+func TestGetNoteSortsTags(t *testing.T) {
+	router, notes := newTestRouter(t, "# Tagged Note\n\n#delta #Bravo #echo #alpha #charlie\n")
+	slug := notes[0].Slug()
+
+	rec := get(t, router, "/notes/"+slug+"/")
+
+	_, tags, _ := strings.Cut(rec.Body.String(), `<div class="tags">`)
+	tags, _, _ = strings.Cut(tags, "</div>")
+
+	var got []string
+	for _, link := range strings.Split(tags, "</a>") {
+		if _, name, ok := strings.Cut(link, `/">`); ok {
+			got = append(got, name)
+		}
+	}
+
+	want := []string{"alpha", "Bravo", "charlie", "delta", "echo"}
+
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("tags mismatch (-want +got):\n%s", diff)
+	}
+}
+
 func TestGetNoteWithoutTagsShowsFallback(t *testing.T) {
 	router, notes := newTestRouter(t, "# Untagged Note\n\nSome content.\n")
 	slug := notes[0].Slug()

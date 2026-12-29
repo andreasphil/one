@@ -95,7 +95,7 @@
       <div class="caps-h">Tags</div>
       <div data-has-fallback>
         <div class="tags">
-          {{- range .Data.Note.Tags.Values -}}
+          {{- range .Data.Note.SortedTags -}}
             <a class="tag" href="/tags/{{ .Name }}/">{{ .Name }}</a>
           {{- end -}}
         </div>
