@@ -8,6 +8,28 @@ import (
 	"github.com/andreasphil/one/lib/note"
 )
 
+type noteCard struct {
+	Title   string
+	Slug    string
+	Icon    string
+	Excerpt string
+}
+
+func mapToNoteCards(notes []note.Note, renderer markdownRenderer) []noteCard {
+	m := make([]noteCard, 0, len(notes))
+
+	for _, n := range notes {
+		m = append(m, noteCard{
+			Title:   n.Title,
+			Slug:    n.Slug(),
+			Icon:    n.Icon,
+			Excerpt: renderer.excerpt(n.Content()),
+		})
+	}
+
+	return m
+}
+
 func getNotes(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
 	type getNotesData struct {
 		Notes []noteCard

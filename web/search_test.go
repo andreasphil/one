@@ -4,6 +4,12 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/lib/search"
+	"github.com/andreasphil/one/web"
+	"github.com/google/go-cmp/cmp"
 )
 
 const searchNotes = `# Groceries
@@ -297,4 +303,134 @@ func TestGetSearchPassesMatchesToTheClient(t *testing.T) {
 			)
 		})
 	}
+}
+
+func toSearchResults(notes []note.Note) []search.Result[note.Note] {
+	results := make([]search.Result[note.Note], 0, len(notes))
+	for _, n := range notes {
+		results = append(results, search.Result[note.Note]{Item: n})
+	}
+
+	return results
+}
+
+func TestMapToSearchResultsFields(t *testing.T) {
+	renderer := newTestMarkdownRenderer(nil)
+	date := time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
+
+	type testcase struct {
+		name     string
+		note     note.Note
+		expected web.SearchResult
+	}
+
+	testcases := []testcase{
+		{
+			name: "maps title, slug and content",
+			note: note.Note{Title: "Groceries", Raw: "# Groceries\n\nBuy **milk**.\n"},
+			expected: web.SearchResult{
+				Title: "Groceries",
+				Slug:  "groceries",
+				HTML:  "<p>Buy <strong>milk</strong>.</p>\n",
+			},
+		},
+		{
+			name: "maps the date of a child note",
+			note: note.Note{Title: "Groceries run", Kind: note.KindChild, Date: date, Raw: "## Groceries run\n"},
+			expected: web.SearchResult{
+				Title: "Groceries run",
+				Slug:  "2026-02-01-groceries-run",
+				Date:  date,
+			},
+		},
+		{
+			name: "omits the date of a daily note",
+			note: note.Note{Title: "01.02.2026", Kind: note.KindDaily, Date: date, Raw: "# 01.02.2026\n"},
+			expected: web.SearchResult{
+				Title: "01.02.2026",
+				Slug:  "2026-02-01",
+			},
+		},
+		{
+			name:     "maps empty note",
+			note:     note.Note{},
+			expected: web.SearchResult{},
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := web.MapToSearchResults(toSearchResults([]note.Note{tc.note}), renderer)
+			if err != nil {
+				t.Fatalf("MapToSearchResults() error = %v", err)
+			}
+
+			if diff := cmp.Diff([]web.SearchResult{tc.expected}, got); diff != "" {
+				t.Errorf("MapToSearchResults() mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestMapToSearchResultsResolvesWikiLinks(t *testing.T) {
+	notes := parseNotes(t, "# Groceries\n\nSee [[Reading list]] and [[Nonexistent]].\n\n# Reading list\n\nBooks.\n")
+	renderer := newTestMarkdownRenderer(notes)
+
+	results, err := web.MapToSearchResults(toSearchResults(notes[:1]), renderer)
+	if err != nil {
+		t.Fatalf("MapToSearchResults() error = %v", err)
+	}
+
+	html := string(results[0].HTML)
+
+	if !strings.Contains(html, `<a class="wikilink" href="/notes/reading-list/">`) {
+		t.Errorf("HTML does not link the existing note, got:\n%s", html)
+	}
+
+	if !strings.Contains(html, `<a class="wikilink unresolved" href="/notes/nonexistent/">`) {
+		t.Errorf("HTML does not mark the link to the missing note unresolved, got:\n%s", html)
+	}
+}
+
+func TestMapToSearchResults(t *testing.T) {
+	renderer := newTestMarkdownRenderer(nil)
+
+	t.Run("maps each note to a result, without flattening children", func(t *testing.T) {
+		notes := parseNotes(t, "# Groceries\n\nBuy milk.\n\n## Groceries run\n\nWent to the store.\n\n# Reading list\n\nBooks.\n")
+
+		results, err := web.MapToSearchResults(toSearchResults(notes), renderer)
+		if err != nil {
+			t.Fatalf("MapToSearchResults() error = %v", err)
+		}
+
+		got := make([]string, 0, len(results))
+		for _, result := range results {
+			got = append(got, result.Title)
+		}
+
+		want := []string{"Groceries", "Reading list"}
+
+		if diff := cmp.Diff(want, got); diff != "" {
+			t.Errorf("MapToSearchResults() titles mismatch (-want +got):\n%s", diff)
+		}
+	})
+
+	t.Run("returns an empty slice for no notes", func(t *testing.T) {
+		for name, results := range map[string][]search.Result[note.Note]{"nil": nil, "empty": {}} {
+			t.Run(name, func(t *testing.T) {
+				got, err := web.MapToSearchResults(results, renderer)
+				if err != nil {
+					t.Fatalf("MapToSearchResults() error = %v", err)
+				}
+
+				if got == nil {
+					t.Fatalf("MapToSearchResults(%s) = nil, want a non-nil slice", name)
+				}
+
+				if len(got) != 0 {
+					t.Errorf("MapToSearchResults(%s) = %+v, want an empty slice", name, got)
+				}
+			})
+		}
+	})
 }

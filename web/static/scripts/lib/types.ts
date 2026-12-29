@@ -1,4 +1,4 @@
-/** Client-side types for note metadata. Should mirror noteMeta in mapper.go. */
+/** Client-side types for note metadata. Should mirror noteMeta in render.go. */
 export type NoteMeta = {
   Title: string;
   Slug: string;
@@ -14,7 +14,7 @@ export type SearchMatch = {
   caseSensitive: boolean;
 };
 
-/** Should mirror savedLink in mapper.go. */
+/** Should mirror savedLink in saved.go. */
 export type SavedLink = {
   Kind: "note" | "tag" | "search";
   Title: string;

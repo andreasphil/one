@@ -36,10 +36,51 @@ func dict(values ...any) (map[string]any, error) {
 	return d, nil
 }
 
+// Should mirror NoteMeta in static/scripts/lib/types.ts.
+type noteMeta struct {
+	Title       string
+	Slug        string
+	Date        string `json:",omitempty"`
+	IsDailyNote bool
+	IsChildNote bool
+}
+
+func mapToNoteMeta(notes []note.Note) []noteMeta {
+	m := make([]noteMeta, 0, len(notes))
+
+	for _, n := range notes {
+		meta := noteMeta{
+			Title:       n.Title,
+			Slug:        n.Slug(),
+			IsDailyNote: n.IsDailyNote(),
+			IsChildNote: n.IsChildNote(),
+		}
+
+		if !n.Date.IsZero() {
+			meta.Date = n.Date.Format("2006-01-02")
+		}
+
+		m = append(m, meta)
+	}
+
+	return m
+}
+
+func mapToTags(notes []note.Note) []string {
+	tags := note.Tags(notes)
+	m := make([]string, 0, len(tags))
+
+	for _, tag := range tags {
+		m = append(m, tag.Name())
+	}
+
+	return m
+}
+
 type data[T any] struct {
 	CurrentURL  string
 	NotesMeta   []noteMeta
-	RecentNotes []noteMeta
+	RecentNotes []note.Note
 	Tags        []string
 	Saved       []savedLink
 	IsSaved     bool
@@ -73,11 +114,12 @@ func compileTemplate[T any](provider NotesProvider, configProvider ConfigProvide
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
 		notes := provider.Notes()
+		flat := note.Flat(notes)
 		cfg := configProvider.Config()
 
 		data.CurrentURL = r.URL.Path
-		data.NotesMeta = mapToNoteMeta(note.Flat(notes))
-		data.RecentNotes = data.NotesMeta[:min(recentNotesLimit, len(data.NotesMeta))]
+		data.NotesMeta = mapToNoteMeta(flat)
+		data.RecentNotes = flat[:min(recentNotesLimit, len(flat))]
 		data.Tags = mapToTags(notes)
 		data.Saved = mapToSavedLinks(cfg.Saved, notes)
 		data.IsSaved = cfg.IsSaved(data.Saveable)
