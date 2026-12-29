@@ -3,11 +3,44 @@ package web
 import (
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/andreasphil/one/lib/config"
+	"github.com/andreasphil/one/lib/note"
 )
+
+// Should mirror SavedLink in static/scripts/lib/types.ts.
+type savedLink struct {
+	Kind  config.Kind
+	Title string
+	URL   string
+}
+
+func mapToSavedLinks(saved []config.Saved, notes []note.Note) []savedLink {
+	m := make([]savedLink, 0, len(saved))
+
+	for _, s := range saved {
+		title := s.Value
+
+		if s.Kind == config.KindNote {
+			n, found := note.FindBySlug(notes, s.Value)
+			if !found {
+				continue
+			}
+			title = n.Title
+		}
+
+		m = append(m, savedLink{Kind: s.Kind, Title: title, URL: savedURL(s)})
+	}
+
+	slices.SortStableFunc(m, func(a, b savedLink) int {
+		return strings.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title))
+	})
+
+	return m
+}
 
 func postSaved(configProvider ConfigProvider) handler {
 	return func(w http.ResponseWriter, r *http.Request) error {

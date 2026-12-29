@@ -2,13 +2,67 @@ package web
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
+	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
 	"github.com/andreasphil/one/lib/search"
 )
+
+type searchResult struct {
+	Title string
+	Slug  string
+	Date  time.Time
+	HTML  template.HTML
+}
+
+func mapToSearchResults(found []search.Result[note.Note], renderer markdownRenderer) ([]searchResult, error) {
+	m := make([]searchResult, 0, len(found))
+
+	for _, r := range found {
+		n := r.Item
+
+		html, err := renderer.render(n.Content())
+		if err != nil {
+			return nil, err
+		}
+
+		result := searchResult{Title: n.Title, Slug: n.Slug(), HTML: html}
+		if n.IsChildNote() {
+			result.Date = n.Date
+		}
+
+		m = append(m, result)
+	}
+
+	return m, nil
+}
+
+func mapToSearchMatches(r []search.Result[note.Note]) map[string][]search.Match {
+	m := make(map[string][]search.Match, len(r))
+
+	for _, i := range r {
+		m[i.Item.Slug()] = uniqueMatches(i.Matches)
+	}
+
+	return m
+}
+
+func uniqueMatches(matches []search.Match) []search.Match {
+	unique := make([]search.Match, 0, len(matches))
+
+	for _, match := range matches {
+		if !slices.Contains(unique, match) {
+			unique = append(unique, match)
+		}
+	}
+
+	return unique
+}
 
 func getSearch(provider NotesProvider, configProvider ConfigProvider, renderer markdownRenderer) handler {
 	type getSearchData struct {

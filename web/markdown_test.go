@@ -3,7 +3,16 @@ package web_test
 import (
 	"strings"
 	"testing"
+
+	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/web"
 )
+
+func newTestMarkdownRenderer(notes []note.Note) web.MarkdownRenderer {
+	return web.NewMarkdownRenderer(func(target string) (string, bool) {
+		return note.ResolveSlug(notes, target)
+	})
+}
 
 func TestExcerpt(t *testing.T) {
 	type testcase struct {
