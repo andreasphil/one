@@ -2,12 +2,15 @@ package web
 
 import (
 	"embed"
+	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"net/http"
 
 	"github.com/andreasphil/one/lib/config"
 	"github.com/andreasphil/one/lib/note"
+	"github.com/andreasphil/one/util"
 )
 
 //go:embed static
@@ -58,4 +61,40 @@ func NewRouter(args RouterArgs) http.Handler {
 	}
 
 	return router
+}
+
+type httpStatusError struct {
+	error
+	status int
+}
+
+func httpStatusErrorf(status int, format string, v ...any) error {
+	return httpStatusError{error: fmt.Errorf(format, v...), status: status}
+}
+
+type handler func(w http.ResponseWriter, r *http.Request) error
+
+func handle(errw io.Writer, h handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		util.Debugf(errw, "%v %v %v", r.Method, r.URL.EscapedPath(), util.FormatNestedMap(r.URL.Query()))
+
+		err := h(w, r)
+		if err == nil {
+			return
+		}
+
+		status := http.StatusInternalServerError
+		if statusErr, ok := errors.AsType[httpStatusError](err); ok {
+			status = statusErr.status
+		}
+
+		util.Errorf(errw, "[%v] %v", status, err)
+
+		msg := err.Error()
+		if status >= 500 {
+			msg = http.StatusText(status)
+		}
+
+		http.Error(w, msg, status)
+	}
 }
