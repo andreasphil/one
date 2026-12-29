@@ -1,9 +1,9 @@
-function createSavedSearchState(key = "searches", capacity = 10) {
+function createRecentSearchesState(key = "searches", capacity = 10) {
   /** @type {string[]} */
   const searches = [];
 
   /** @param {string} search */
-  function save(search) {
+  function add(search) {
     const existing = searches.indexOf(search);
     if (existing > -1) searches.splice(existing, 1);
 
@@ -41,15 +41,15 @@ function createSavedSearchState(key = "searches", capacity = 10) {
   loadFromStorage();
 
   return {
+    addSearch: add,
     removeSearch: remove,
-    saveSearch: save,
     searches: () => [...searches],
   };
 }
 
-/** @type {ReturnType<typeof createSavedSearchState>} */
+/** @type {ReturnType<typeof createRecentSearchesState>} */
 let state;
 
-export function getSavedSearch() {
-  return (state ??= createSavedSearchState());
+export function getRecentSearches() {
+  return (state ??= createRecentSearchesState());
 }

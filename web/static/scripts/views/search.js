@@ -2,12 +2,12 @@ import { RecentSearches } from "../components/recentSearches.js";
 import { init as initHighlightSearchMatches } from "../features/highlightSearchMatches.js";
 import { BaseElement } from "../lib/baseElement.js";
 import { useListNavigation } from "../lib/listNavigation.js";
-import { getSavedSearch } from "../state/savedSearch.js";
+import { getRecentSearches } from "../state/recentSearches.js";
 
 export class SearchView extends BaseElement {
   static tag = "x-searchview";
 
-  #store = getSavedSearch();
+  #store = getRecentSearches();
 
   // Lifecycle ----------------------------------------------
 
@@ -51,7 +51,7 @@ export class SearchView extends BaseElement {
     if (!(event.target instanceof HTMLFormElement)) return;
 
     const query = new FormData(event.target).get("query");
-    if (typeof query === "string" && query) this.#store.saveSearch(query);
+    if (typeof query === "string" && query) this.#store.addSearch(query);
   }
 
   /** @param {CustomEvent<string>} event */
