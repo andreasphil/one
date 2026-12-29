@@ -103,7 +103,7 @@ func compileTemplate[T any](provider NotesProvider, configProvider ConfigProvide
 		"templates/shared/*.html",
 		"templates/components/*.html",
 		"templates/icons/*.svg",
-		fmt.Sprintf("templates/%v", name)),
+		fmt.Sprintf("templates/views/%v", name)),
 	)
 
 	return func(w http.ResponseWriter, r *http.Request, data data[T]) error {
@@ -127,7 +127,7 @@ func compileTemplate[T any](provider NotesProvider, configProvider ConfigProvide
 
 		var buf bytes.Buffer
 		if err := t.ExecuteTemplate(&buf, name, data); err != nil {
-			return fmt.Errorf("failed to render page template: %w", err)
+			return fmt.Errorf("failed to render view template: %w", err)
 		}
 
 		_, err := buf.WriteTo(w)
