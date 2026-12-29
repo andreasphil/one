@@ -6,7 +6,7 @@
   <ul>
     <li>
       <button data-variant="muted" commandfor="cmd" command="--open">
-        {{ icon "command" }}
+        {{ template "command.svg" }}
         Go to anything
       </button>
     </li>
@@ -16,7 +16,7 @@
         class="color-variant"
         {{ if eq .CurrentURL "/notes/" }}aria-current="page"{{ end }}
       >
-        {{ icon "sticky-note" }}
+        {{ template "sticky-note.svg" }}
         Notes
       </a>
     </li>
@@ -26,7 +26,7 @@
         class="color-variant"
         {{ if hasPrefix .CurrentURL "/tags/" }}aria-current="page"{{ end }}
       >
-        {{ icon "tag" }}
+        {{ template "tag.svg" }}
         Tags
       </a>
     </li>
@@ -36,7 +36,7 @@
         class="color-variant"
         {{ if eq .CurrentURL "/search/" }}aria-current="page"{{ end }}
       >
-        {{ icon "search" }}
+        {{ template "search.svg" }}
         Search
       </a>
     </li>
@@ -47,7 +47,7 @@
     {{ if not .Saved }}
       <li>
         <div data-fallback-for="empty">
-          <p>{{ icon "star" }}</p>
+          <p>{{ template "star.svg" }}</p>
           <p>Nothing saved yet.</p>
         </div>
       </li>
@@ -56,11 +56,11 @@
         <li>
           <a href="{{ .URL }}" title="{{ .Title }}">
             {{ if eq .Kind "note" }}
-              {{ icon "sticky-note" }}
+              {{ template "sticky-note.svg" }}
             {{ else if eq .Kind "tag" }}
-              {{ icon "tag" }}
+              {{ template "tag.svg" }}
             {{ else }}
-              {{ icon "search" }}
+              {{ template "search.svg" }}
             {{ end }}
             <span class="clamp">{{ .Title }}</span>
           </a>
