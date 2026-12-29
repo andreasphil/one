@@ -1,17 +1,21 @@
 import { newNavigationAction, useCommands } from "../lib/commands.js";
 import { formatDate } from "../lib/format.js";
 import { icon } from "../lib/icons.js";
-import { getNotes } from "../state/notes.js";
-import { getSaved } from "../state/saved.js";
-import { getTags } from "../state/tags.js";
+import { hydrate } from "../lib/ssr.js";
 
 /** @import { Command } from "@andreasphil/command-bar" */
-/** @import { NoteMeta } from "../lib/types.ts" */
+/** @import { NoteMeta, SavedLink } from "../lib/types.ts" */
 
 export function init() {
-  const { notes } = getNotes();
-  const { saved } = getSaved();
-  const { tags } = getTags();
+  /** @type {NoteMeta[]} */
+  const notes = hydrate("clientState.NotesMeta");
+
+  /** @type {SavedLink[]} */
+  const saved = hydrate("clientState.Saved");
+
+  /** @type {string[]} */
+  const tags = hydrate("clientState.Tags");
+
   const { register } = useCommands();
 
   /** @param {NoteMeta} note */

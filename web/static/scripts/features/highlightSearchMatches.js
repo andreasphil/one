@@ -1,14 +1,18 @@
-import { getSearchMatches } from "../state/searchMatches.js";
+import { hydrate } from "../lib/ssr.js";
 
 /** @import {SearchMatch} from "../lib/types.ts" */
 /** @typedef {{ node: Text; start: number }} IndexedNode */
+
+const matchesId = "clientState.SearchMatches";
 
 const blockSelector = "p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th, dt, dd, div";
 
 export function init({ maxPerResult = 10, maxTotal = 200 } = {}) {
   if (!("highlights" in CSS)) return;
 
-  const { matches } = getSearchMatches();
+  /** @type {Record<string, SearchMatch[]>} */
+  const matches = document.getElementById(matchesId) ? hydrate(matchesId) : {};
+
   const highlight = new Highlight();
   highlight.priority = 1;
 
