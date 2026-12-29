@@ -21,7 +21,7 @@
 
     {{ if .Data.Error }}
       <div data-fallback-for="error">
-        <p>{{ icon "circle-x" }}</p>
+        <p>{{ template "circle-x.svg" }}</p>
         <p>
           Something's wrong with this search.<br /><span class="color-variant"
             >{{ .Data.Error }}</span
@@ -40,7 +40,7 @@
       <div data-has-fallback>
         {{ template "search_results.html" .Data.Results }}
         <div data-fallback-for="empty">
-          <p>{{ icon "search" }}</p>
+          <p>{{ template "search.svg" }}</p>
           <p>No search results.</p>
         </div>
       </div>

@@ -24,7 +24,7 @@
       </div>
 
       <div data-fallback-for="empty">
-        <p>{{ icon "tag-x" }}</p>
+        <p>{{ template "tag-x.svg" }}</p>
         <p>No tags.</p>
       </div>
     </div>
@@ -41,7 +41,7 @@
       <div data-has-fallback>
         {{ template "search_results.html" .Data.Results }}
         <div data-fallback-for="empty">
-          <p>{{ icon "search" }}</p>
+          <p>{{ template "search.svg" }}</p>
           <p>No search results.</p>
         </div>
       </div>

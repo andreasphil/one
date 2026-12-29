@@ -12,7 +12,7 @@
       aria-pressed="{{ .Saved }}"
       data-focuskey="s"
     >
-      {{ icon "star" }}
+      {{ template "star.svg" }}
       {{ if .Saved }}Saved{{ else }}Save{{ end }}
     </button>
   {{ else }}
@@ -25,7 +25,7 @@
       data-focuskey="s"
       data-tooltip="{{ $label }}"
     >
-      {{ icon "star" }}
+      {{ template "star.svg" }}
       <span class="visually-hidden">{{ $label }}</span>
     </button>
   {{ end }}

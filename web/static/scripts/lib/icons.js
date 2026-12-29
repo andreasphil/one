@@ -1,20 +1,7 @@
-const svgNamespace = "http://www.w3.org/2000/svg";
-
-/**
- * @param {string} name
- * @returns {SVGSVGElement}
- */
+/** @param {string} name */
 export function icon(name) {
-  const symbol = document.getElementById(`icon-${name}`);
-  if (!(symbol instanceof SVGSymbolElement)) throw new Error(`unknown icon: ${name}`);
+  const template = document.getElementById(`icon-${name}`);
+  if (!(template instanceof HTMLTemplateElement)) throw new Error(`unknown icon: ${name}`);
 
-  const use = document.createElementNS(svgNamespace, "use");
-  use.setAttribute("href", `#icon-${name}`);
-
-  const svg = document.createElementNS(svgNamespace, "svg");
-  svg.setAttribute("viewBox", symbol.getAttribute("viewBox") ?? "");
-  svg.setAttribute("aria-hidden", "true");
-  svg.append(use);
-
-  return svg;
+  return /** @type {Element} */ (template.content.firstElementChild?.cloneNode(true));
 }

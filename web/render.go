@@ -94,21 +94,15 @@ type data[T any] struct {
 type renderer[T any] func(http.ResponseWriter, *http.Request, data[T]) error
 
 func compileTemplate[T any](provider NotesProvider, configProvider ConfigProvider, name string) renderer[T] {
-	icons, err := loadIcons(templates, "templates/icons/*.svg")
-	if err != nil {
-		panic(err)
-	}
-
 	helpers := template.FuncMap{
-		"hasPrefix":  strings.HasPrefix,
-		"icon":       icons.icon,
-		"iconSprite": func() template.HTML { return icons.sprite },
-		"dict":       dict,
+		"hasPrefix": strings.HasPrefix,
+		"dict":      dict,
 	}
 
 	t := template.Must(template.New("").Funcs(helpers).ParseFS(templates,
 		"templates/shared/*.html",
 		"templates/components/*.html",
+		"templates/icons/*.svg",
 		fmt.Sprintf("templates/%v", name)),
 	)
 
