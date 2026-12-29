@@ -81,6 +81,10 @@ func Tags(notes []Note) []Tag {
 		return true
 	})
 
+	return sortedTags(tags)
+}
+
+func sortedTags(tags util.Set[Tag]) []Tag {
 	values := tags.Values()
 	slices.SortFunc(values, func(a Tag, b Tag) int {
 		return cmp.Or(

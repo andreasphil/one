@@ -96,6 +96,10 @@ func (n Note) IsEmpty() bool {
 	return len(n.Children) == 0 && len(n.Content()) == 0
 }
 
+func (n Note) SortedTags() []Tag {
+	return sortedTags(n.Tags)
+}
+
 func (n Note) IsTagged() bool {
 	return n.Tags.Len() > 0
 }
