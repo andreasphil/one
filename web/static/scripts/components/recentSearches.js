@@ -1,4 +1,3 @@
-import { BaseElement } from "../lib/baseElement.js";
 import { icon } from "../lib/icons.js";
 
 /** @param {string} query */
@@ -8,8 +7,10 @@ function toSearchLink(query, base = location.href) {
   return url.toString();
 }
 
-export class RecentSearches extends BaseElement {
-  static tag = "x-recentsearches";
+export class RecentSearches extends HTMLElement {
+  static define(tag = "x-recentsearches") {
+    customElements.define(tag, this);
+  }
 
   #list = document.createElement("ul");
 
@@ -30,10 +31,19 @@ export class RecentSearches extends BaseElement {
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
-    this.#list.addEventListener("click", this, { signal: this.signal });
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+    this.render();
+
+    this.#list.addEventListener("click", this, { signal: this.#disconnect.signal });
 
     this.#sync({ value: this.#value });
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   /** @param {Event} event */

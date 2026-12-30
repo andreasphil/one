@@ -1,13 +1,17 @@
-import { BaseElement } from "../lib/baseElement.js";
-
-export class NotesView extends BaseElement {
-  static tag = "x-notesview";
+export class NotesView extends HTMLElement {
+  static define(tag = "x-notesview") {
+    customElements.define(tag, this);
+  }
 
   #resizeObserver = new ResizeObserver(() => this.#layout());
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+
     const list = this.querySelector("ul");
     if (!list || CSS.supports("display", "grid-lanes")) return;
 
@@ -15,7 +19,11 @@ export class NotesView extends BaseElement {
     this.#layout();
 
     for (const item of list.children) this.#resizeObserver.observe(item);
-    this.signal.addEventListener("abort", () => this.#resizeObserver.disconnect());
+    this.#disconnect.signal.addEventListener("abort", () => this.#resizeObserver.disconnect());
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   // Internal -----------------------------------------------

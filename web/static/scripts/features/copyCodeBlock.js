@@ -10,7 +10,7 @@ export function init() {
     pre.replaceWith(wrapper);
     wrapper.append(pre);
 
-    const button = document.createElement(CopyButton.tag);
+    const button = new CopyButton();
     button.setAttribute("label", "Copy");
     button.setAttribute("value", code.textContent ?? "");
     button.toggleAttribute("icononly", true);

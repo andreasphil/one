@@ -1,13 +1,14 @@
-import { BaseElement } from "../lib/baseElement.js";
 import { useCommands } from "../lib/commands.js";
+import { icon } from "../lib/icons.js";
 import { isEditable, matchShortcut } from "../lib/keyboard.js";
 import { useListNavigation } from "../lib/listNavigation.js";
-import { icon } from "../lib/icons.js";
 
 const maximizedKey = "maximize_note";
 
-export class NoteView extends BaseElement {
-  static tag = "x-noteview";
+export class NoteView extends HTMLElement {
+  static define(tag = "x-noteview") {
+    customElements.define(tag, this);
+  }
 
   get maximized() {
     return this.hasAttribute("maximized");
@@ -26,8 +27,12 @@ export class NoteView extends BaseElement {
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
-    const { signal } = this;
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+
+    const { signal } = this.#disconnect;
 
     this.maximized = localStorage.getItem(maximizedKey) === "true";
 
@@ -47,6 +52,10 @@ export class NoteView extends BaseElement {
     });
 
     signal.addEventListener("abort", removeCommands);
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   /** @param {Event} event */

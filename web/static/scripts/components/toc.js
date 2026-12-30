@@ -1,8 +1,9 @@
-import { BaseElement } from "../lib/baseElement.js";
 import { getActive } from "../lib/listNavigation.js";
 
-export class Toc extends BaseElement {
-  static tag = "x-toc";
+export class Toc extends HTMLElement {
+  static define(tag = "x-toc") {
+    customElements.define(tag, this);
+  }
 
   /** @type {HTMLAnchorElement | null} */
   #current = null;
@@ -21,8 +22,13 @@ export class Toc extends BaseElement {
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
-    const { signal } = this;
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+    this.render();
+
+    const { signal } = this.#disconnect;
 
     document.addEventListener("scroll", this, { capture: true, passive: true, signal });
     window.addEventListener("resize", this, { passive: true, signal });
@@ -31,7 +37,8 @@ export class Toc extends BaseElement {
     this.#update();
   }
 
-  disconnected() {
+  disconnectedCallback() {
+    this.#disconnect.abort();
     cancelAnimationFrame(this.#frame);
   }
 

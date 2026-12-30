@@ -1,4 +1,3 @@
-import { BaseElement } from "../lib/baseElement.js";
 import { icon } from "../lib/icons.js";
 import { hydrate } from "../lib/ssr.js";
 
@@ -15,8 +14,10 @@ function plainTextItem(value) {
  * @property {boolean} [didCopy]
  */
 
-export class CopyButton extends BaseElement {
-  static tag = "x-copybutton";
+export class CopyButton extends HTMLElement {
+  static define(tag = "x-copybutton") {
+    customElements.define(tag, this);
+  }
 
   #element = document.createElement("button");
 
@@ -46,10 +47,15 @@ export class CopyButton extends BaseElement {
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+    this.render();
+
     this.append(this.#element);
 
-    this.#element.addEventListener("click", this, { signal: this.signal });
+    this.#element.addEventListener("click", this, { signal: this.#disconnect.signal });
 
     if (this.valueFrom && this.value !== null) {
       console.warn("value and valuefrom are both set, valuefrom takes precedence", this);
@@ -61,6 +67,10 @@ export class CopyButton extends BaseElement {
       size: this.size,
       didCopy: false,
     });
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   /** @param {Event} event */

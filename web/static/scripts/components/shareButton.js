@@ -1,9 +1,10 @@
-import { BaseElement } from "../lib/baseElement.js";
 import { icon } from "../lib/icons.js";
 import { hydrate } from "../lib/ssr.js";
 
-export class ShareButton extends BaseElement {
-  static tag = "x-sharebutton";
+export class ShareButton extends HTMLElement {
+  static define(tag = "x-sharebutton") {
+    customElements.define(tag, this);
+  }
 
   #element = document.createElement("button");
 
@@ -25,7 +26,12 @@ export class ShareButton extends BaseElement {
 
   // Lifecycle ----------------------------------------------
 
-  connected() {
+  #disconnect = new AbortController();
+
+  connectedCallback() {
+    this.#disconnect = new AbortController();
+    this.render();
+
     if (!navigator.canShare?.({ text: "" })) {
       this.closest('[role="menuitem"]')?.remove();
       this.remove();
@@ -33,7 +39,11 @@ export class ShareButton extends BaseElement {
     }
 
     this.append(this.#element);
-    this.#element.addEventListener("click", this, { signal: this.signal });
+    this.#element.addEventListener("click", this, { signal: this.#disconnect.signal });
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   /** @param {Event} event */
