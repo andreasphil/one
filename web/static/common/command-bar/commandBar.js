@@ -4,37 +4,11 @@
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-var t$1 = globalThis;
-var i$1 = (t) => t;
-var s = t$1.trustedTypes;
-var e$2 = s ? s.createPolicy("lit-html", { createHTML: (t) => t }) : void 0;
-var h = "$lit$";
-var o = `lit$${Math.random().toFixed(9).slice(2)}$`;
-var n = "?" + o;
-var r = `<${n}>`;
-var l = document;
-var c = () => l.createComment("");
-var a = (t) => null === t || "object" != typeof t && "function" != typeof t;
-var u = Array.isArray;
-var d = (t) => u(t) || "function" == typeof t?.[Symbol.iterator];
-var f = "[ 	\n\f\r]";
-var v = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g;
-var _ = /-->/g;
-var m = />/g;
-var p = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g");
-var g = /'/g;
-var $ = /"/g;
-var y = /^(?:script|style|textarea|title)$/i;
-var x = (t) => (i, ...s) => ({
+var t$1 = globalThis, i$1 = (t) => t, s = t$1.trustedTypes, e$2 = s ? s.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, h = "$lit$", o = `lit$${Math.random().toFixed(9).slice(2)}$`, n = "?" + o, r = `<${n}>`, l = document, c = () => l.createComment(""), a = (t) => null === t || "object" != typeof t && "function" != typeof t, u = Array.isArray, d = (t) => u(t) || "function" == typeof t?.[Symbol.iterator], f = "[ 	\n\f\r]", v = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, _ = /-->/g, m = />/g, p = RegExp(`>|${f}(?:([^\\s"'>=/]+)(${f}*=${f}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), g = /'/g, $ = /"/g, y = /^(?:script|style|textarea|title)$/i, x = (t) => (i, ...s) => ({
 	_$litType$: t,
 	strings: i,
 	values: s
-});
-var b = x(1);
-var E = Symbol.for("lit-noChange");
-var A = Symbol.for("lit-nothing");
-var C = /* @__PURE__ */ new WeakMap();
-var P = l.createTreeWalker(l, 129);
+}), b = x(1), E = Symbol.for("lit-noChange"), A = Symbol.for("lit-nothing"), C = /* @__PURE__ */ new WeakMap(), P = l.createTreeWalker(l, 129);
 function V(t, i) {
 	if (!u(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
 	return void 0 !== e$2 ? e$2.createHTML(i) : i;
@@ -264,8 +238,7 @@ var Z = class {
 		M(this, t);
 	}
 };
-var B = t$1.litHtmlPolyfillSupport;
-B?.(S, k), (t$1.litHtmlVersions ??= []).push("3.3.3");
+(0, t$1.litHtmlPolyfillSupport)?.(S, k), (t$1.litHtmlVersions ??= []).push("3.3.3");
 var D = (t, i, s) => {
 	const e = s?.renderBefore ?? i;
 	let h = e._$litPart$;
@@ -288,8 +261,7 @@ var t = {
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-};
-var e$1 = (t) => (...e) => ({
+}, e$1 = (t) => (...e) => ({
 	_$litDirective$: t,
 	values: e
 });
@@ -615,10 +587,13 @@ var CommandBar = class CommandBar extends HTMLElement {
 		query: ""
 	});
 	/** @type {import("nanostores").Atom<Record<string, Command>>} */
-	#chords = /* @__PURE__ */ computed(this.#state, (state) => state.commands.reduce((all, current) => {
-		if (current.chord) all[current.chord] = current;
-		return all;
-	}, {}));
+	#chords = /* @__PURE__ */ computed(this.#state, (state) => state.commands.reduce(
+		(all, current) => {
+			if (current.chord) all[current.chord] = current;
+			return all;
+		} /** @type {Record<string, Command>} */,
+		{}
+	));
 	/** @type {import("nanostores").ReadableAtom<Command[]>} */
 	#results = /* @__PURE__ */ computed([this.#state, this.#chords], (state, chords) => {
 		if (!this.#state.get().query) return [];
@@ -666,7 +641,7 @@ var CommandBar = class CommandBar extends HTMLElement {
 		if (mostRecent && toRemove.includes(mostRecent.id)) this.#state.setKey("mostRecent", null);
 	}
 	open(initialQuery = "") {
-		this.#state.setKey("query", initialQuery);
+		this.#setQuery(initialQuery);
 		this.#toggle(true);
 	}
 	#disconnectedController = new AbortController();
@@ -715,7 +690,7 @@ var CommandBar = class CommandBar extends HTMLElement {
 			key: ""
 		}, this.shortcut);
 		if (!Object.entries(strictShortcut).reduce((match, [key, value]) => {
-			return match && event[key] === value;
+			return match && event /** @type {keyof KeyboardEvent} */[key] === value;
 		}, true)) return;
 		this.#toggle();
 		event.preventDefault();
@@ -741,7 +716,7 @@ var CommandBar = class CommandBar extends HTMLElement {
 		if (cancel) event.preventDefault();
 	}
 	#onEsc() {
-		if (this.#state.get().query) this.#state.setKey("query", "");
+		if (this.#state.get().query) this.#setQuery("");
 		else this.#toggle(false);
 	}
 	/** @param {KeyboardEvent} event */
@@ -751,19 +726,33 @@ var CommandBar = class CommandBar extends HTMLElement {
 			event.target.value = this.#state.get().query;
 			return;
 		}
-		this.#state.setKey("query", event.target.value);
+		this.#setQuery(event.target.value);
+	}
+	/** @param {string} query */
+	#setQuery(query) {
+		this.#state.set({
+			...this.#state.get(),
+			focusedResult: 0,
+			query
+		});
+		this.#scrollToFocused();
+	}
+	#scrollToFocused() {
+		this.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest" });
 	}
 	#moveFocusDown() {
 		const commandCount = this.#results.get().length;
 		if (commandCount === 0) return;
 		const next = this.#state.get().focusedResult + 1;
 		this.#state.setKey("focusedResult", Math.min(commandCount - 1, next));
+		this.#scrollToFocused();
 	}
 	#moveFocusUp() {
 		const commandCount = this.#results.get().length;
 		if (commandCount === 0) return;
 		const next = this.#state.get().focusedResult - 1;
 		this.#state.setKey("focusedResult", next < 0 ? commandCount - 1 : next);
+		this.#scrollToFocused();
 	}
 	#runFocusedCommand() {
 		const focused = this.#results.get().at(this.#state.get().focusedResult);
@@ -779,6 +768,10 @@ var CommandBar = class CommandBar extends HTMLElement {
 		this.#state.setKey("mostRecent", command);
 		this.#toggle(false);
 	}
+	/** @param {Command | undefined} command */
+	#optionId(command) {
+		return command ? `command-bar-option-${encodeURIComponent(command.id)}` : A;
+	}
 	/**
 	* @param {object} state
 	* @param {Command[]} state.results
@@ -792,10 +785,6 @@ var CommandBar = class CommandBar extends HTMLElement {
         @scope {
           :scope {
             --internal-padding: 1rem;
-
-            &:has(input:invalid) output {
-              display: none;
-            }
           }
 
           header {
@@ -805,8 +794,7 @@ var CommandBar = class CommandBar extends HTMLElement {
 
           output {
             all: unset;
-            max-height: calc(80dvh - 12rem);
-            overflow: auto;
+            display: block;
 
             > * {
               margin-top: 0.75rem;
@@ -819,40 +807,54 @@ var CommandBar = class CommandBar extends HTMLElement {
             gap: 0.125rem;
             list-style-type: none;
             margin: 0.75rem 0 0 0;
+            max-height: calc(80dvh - 12rem);
+            overflow: auto;
             padding: 0;
+
+            &[hidden] {
+              display: none;
+            }
           }
 
-          li button {
-            background: transparent;
+          li {
+            align-items: center;
+            border-radius: var(--border-radius);
             color: var(--c-fg);
-            justify-content: start;
-            outline-offset: var(--outline-inset);
+            cursor: default;
+            display: flex;
+            flex: none;
+            font-weight: var(--font-weight-medium);
+            gap: 0.75ch;
+            margin: 0;
+            padding: calc(0.5rem + var(--border-width)) 1rem;
             text-align: left;
-            width: 100%;
+            touch-action: manipulation;
+            transition: var(--transition);
+            transition-property: background-color, color;
 
             &:hover {
               background: var(--c-surface-variant-bg);
             }
 
-            &.focused {
+            &[aria-selected="true"] {
               background: var(--c-surface-variant-bg);
             }
 
             &.chord-match {
-              background: light-dark(var(--primary-50), var(--primary-100));
+              background: var(--c-primary-bg);
               color: var(--primary-500);
 
               &:hover {
-                background: light-dark(var(--primary-100), var(--primary-200));
+                background: var(--c-primary-border);
               }
 
               .group-name {
-                color: var(--primary-400);
+                color: light-dark(var(--primary-400), var(--primary-600));
               }
 
               .chord {
-                border-color: var(--primary-200);
-                color: var(--primary-400);
+                border-color: light-dark(var(--primary-200), var(--primary-800));
+                color: light-dark(var(--primary-400), var(--primary-600));
               }
             }
 
@@ -890,57 +892,69 @@ var CommandBar = class CommandBar extends HTMLElement {
         <label>
           <span class="visually-hidden">${state.searchLabel}</span>
           <input
-            type="search"
             .value="${state.query}"
+            @input="${(/** @type {KeyboardEvent} */ event) => this.#onQueryChange(event)}"
+            aria-activedescendant="${this.#optionId(state.results[state.focusedResult])}"
+            aria-autocomplete="list"
+            aria-controls="command-bar-results"
+            aria-expanded="${state.results.length > 0}"
+            autocomplete="off"
             placeholder="${state.searchLabel}"
-            required
-            @input="${(event) => this.#onQueryChange(event)}"
+            role="combobox"
+            type="search"
           />
         </label>
       </header>
 
-      <output data-has-fallback="${state.results.length ? "" : "empty"}">
-        <ul>
-          ${state.results.map((r, i) => b`<li>
-                <button
-                  class="${e({
-		focused: i === state.focusedResult,
-		"chord-match": r.chord === state.query
-	})}""
-                  @click="${() => this.#runCommand(r)}"
-                >
-                  <span class="icon">${r.icon}</span>
-                  <span class="group-name">${r.groupName}</span>
-                  <span class="clamp">${r.name}</span>
-                  <span class="chord">${r.chord}</span>
-                </button>
-              </li>`)}
-        </ul>
-
-        <div data-fallback-for="empty">
-          <p>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="lucide lucide-frown"
+      <ul
+        id="command-bar-results"
+        ?hidden="${state.results.length === 0}"
+        aria-label="${state.searchLabel}"
+        role="listbox"
+        tabindex="-1"
+      >
+        ${state.results.map((r, i) => b`<li
+              id="${this.#optionId(r)}"
+              @click="${() => this.#runCommand(r)}"
+              @mousedown="${(/** @type {MouseEvent} */ event) => event.preventDefault()}"
+              aria-selected="${i === state.focusedResult}"
+              class="${e({ "chord-match": r.chord === state.query })}"
+              role="option"
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M16 16s-1.5-2-4-2-4 2-4 2" />
-              <line x1="9" x2="9.01" y1="9" y2="9" />
-              <line x1="15" x2="15.01" y1="9" y2="9" />
-            </svg>
-          </p>
-          <p data-test-id="empty-message">${state.emptyMessage}</p>
-        </div>
+              <span class="icon">${r.icon}</span>
+              <span class="group-name">${r.groupName}</span>
+              <span class="clamp">${r.name}</span>
+              <span class="chord">${r.chord}</span>
+            </li>`)}
+      </ul>
+
+      <output>
+        ${state.query && state.results.length === 0 ? this.#emptyTemplate(state.emptyMessage) : A}
       </output>
     </dialog>`;
+	/** @param {string} message */
+	#emptyTemplate = (message) => b`<div data-fallback-for="empty">
+      <p>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-frown"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M16 16s-1.5-2-4-2-4 2-4 2" />
+          <line x1="9" x2="9.01" y1="9" y2="9" />
+          <line x1="15" x2="15.01" y1="9" y2="9" />
+        </svg>
+      </p>
+      <p data-test-id="empty-message">${message}</p>
+    </div>`;
 	#render() {
 		D(this.#template({
 			emptyMessage: this.emptyMessage,

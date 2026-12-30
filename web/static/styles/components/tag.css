@@ -18,8 +18,8 @@
   transition-property: color, border-color, background-color;
 
   &:hover {
-    background-color: var(--primary-50);
-    border-color: var(--primary-200);
+    background-color: light-dark(var(--primary-50), var(--primary-950));
+    border-color: light-dark(var(--primary-200), var(--primary-800));
     color: var(--primary);
   }
 

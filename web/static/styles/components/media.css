@@ -5,7 +5,7 @@
 }
 
 .prose img {
-  outline: var(--border-width) solid var(--glass-border-surface);
+  outline: var(--border-width) solid var(--glass-border);
   outline-offset: calc(-1 * var(--border-width));
 }
 
