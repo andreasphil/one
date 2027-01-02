@@ -1,6 +1,7 @@
 import { useCommands } from "../lib/commands.js";
 import { icon } from "../lib/icons.js";
 import { isEditable, matchShortcut } from "../lib/keyboard.js";
+import { useLanesFallback } from "../lib/lanesFallback.js";
 import { useListNavigation } from "../lib/listNavigation.js";
 
 const maximizedKey = "maximize_note";
@@ -37,6 +38,10 @@ export class NoteView extends HTMLElement {
     this.maximized = localStorage.getItem(maximizedKey) === "true";
 
     useListNavigation("#note :is(h2, h3, h4, h5, h6)[id]", { signal });
+
+    for (const list of this.querySelectorAll("[data-board] > ul")) {
+      if (list instanceof HTMLElement) useLanesFallback(list, { signal });
+    }
 
     document.addEventListener("keydown", this, { signal });
 

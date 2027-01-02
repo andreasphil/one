@@ -5,7 +5,7 @@
 
 {{ define "content" }}
   <x-noteview>
-    <div class="prose" id="note">
+    <div class="prose" id="note" {{ if .Data.Note.IsBoard }}data-board{{ end }}>
       <h1>
         {{ if .Data.Note.Icon }}
           <span class="glow" data-content="{{ .Data.Note.Icon }}">{{ .Data.Note.Icon }}</span>

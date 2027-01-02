@@ -3,9 +3,11 @@
 @import "/static/common/design-system/design-system.css" layer(base);
 @import "/static/common/design-system/design-system-utils.css" layer(utils);
 
+@import "./components/board.css" layer(components);
 @import "./components/callout.css" layer(components);
 @import "./components/code-block.css" layer(components);
 @import "./components/copy-button.css" layer(components);
+@import "./components/lightbox.css" layer(components);
 @import "./components/media.css" layer(components);
 @import "./components/recent-searches.css" layer(components);
 @import "./components/save-button.css" layer(components);

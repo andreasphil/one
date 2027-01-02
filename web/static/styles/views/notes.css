@@ -28,7 +28,7 @@
     }
   }
 
-  :scope[data-lanes-fallback] ul {
+  ul[data-lanes-fallback] {
     align-items: start;
     grid-auto-rows: auto;
   }
