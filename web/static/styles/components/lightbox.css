@@ -1,0 +1,19 @@
+.lightbox {
+  background: none;
+  box-shadow: none;
+  container-type: normal;
+  margin: auto;
+  padding: 0;
+  width: fit-content;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  img {
+    border-radius: var(--border-radius);
+    display: block;
+    max-height: calc(100dvh - 2rem);
+    max-width: calc(100dvw - 2rem);
+  }
+}

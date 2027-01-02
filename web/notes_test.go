@@ -456,3 +456,26 @@ func TestGetNoteLinksTagsToTagRoute(t *testing.T) {
 
 	assertContainsAll(t, rec.Body.String(), `<a class="tag" href="/tags/groceries/">`)
 }
+
+func TestGetNoteMarksBoards(t *testing.T) {
+	testcases := []struct {
+		name     string
+		input    string
+		expected bool
+	}{
+		{name: "note tagged as board", input: "# Living room\n\nIdeas #board\n\n- Lamp\n", expected: true},
+		{name: "regular note", input: "# Living room\n\nIdeas\n\n- Lamp\n", expected: false},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			router, _ := newTestRouter(t, tc.input)
+
+			body := contentOf(t, get(t, router, "/notes/living-room/").Body.String())
+
+			if got := strings.Contains(body, "data-board"); got != tc.expected {
+				t.Errorf("note is rendered as board = %v, want %v, got:\n%s", got, tc.expected, body)
+			}
+		})
+	}
+}

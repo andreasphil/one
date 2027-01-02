@@ -116,6 +116,10 @@ func (n Note) IsStandalone() bool {
 	return n.Kind == KindStandalone
 }
 
+func (n Note) IsBoard() bool {
+	return n.Tags.Has(NewTag("board"))
+}
+
 func (n Note) String() string {
 	var raw strings.Builder
 	raw.WriteString(n.Raw)

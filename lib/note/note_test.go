@@ -386,6 +386,31 @@ func TestNoteIsStandalone(t *testing.T) {
 	}
 }
 
+func TestNoteIsBoard(t *testing.T) {
+	testcases := []struct {
+		name     string
+		input    string
+		expected bool
+	}{
+		{name: "note tagged as board", input: "# Living room\n\nIdeas #board\n", expected: true},
+		{name: "note with other tags", input: "# Living room\n\nIdeas #boards\n", expected: false},
+		{name: "note without tags", input: "# Living room\n\nIdeas\n", expected: false},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			notes, err := note.Parse(strings.NewReader(tc.input))
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+
+			if got := notes[0].IsBoard(); got != tc.expected {
+				t.Errorf("Note.IsBoard() = %v, want %v", got, tc.expected)
+			}
+		})
+	}
+}
+
 func TestNoteString(t *testing.T) {
 	type testcase struct {
 		name     string
